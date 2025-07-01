@@ -1,9 +1,9 @@
 # CSC 413 - Project Three - Chat Client
 
-## Student Name  : Student Name
+## Student Name  : Milo Pesce Ares
 
-## Student ID    : Student ID
+## Student ID    : 921926821
 
-## Student Email : Student Email
+## Student Email : mpesceares@sfsu.edu
 
 # RECOMMENDED/REQUIRED TO USE JAVA 21 WITH THE BUNDLED GRADLE.
