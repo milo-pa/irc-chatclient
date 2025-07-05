@@ -18,7 +18,7 @@ public class App extends Application {
 	private static final Map<String, Screen> screens = new HashMap<>();
 	
 	public static void main(String[] args) {
-		launch(args);
+		Application.launch(args);
 	}
 	
 	@Override
@@ -35,20 +35,16 @@ public class App extends Application {
 		// create Chat Room Scene
 		ChatRoom cr = new ChatRoom(primaryStage);
 		// add scenes to Map to easing switching.
-		screens.put("login", loginScreen);
-		screens.put("servers", serverScreen);
-		screens.put("chatroom", cr);
-		Scene login = new Scene(screens.get("login").build());
-		primaryStage.setTitle("CSC 413 Chat App");
+		App.screens.put("login", loginScreen);
+		App.screens.put("servers", serverScreen);
+		App.screens.put("chatroom", cr);
+		Scene login = new Scene(App.screens.get("login").build());
+		primaryStage.setTitle("berlin fandom message board");
 		primaryStage.setScene(login);
 		primaryStage.show();
-		
-		
 	}
 	
 	public static Screen getScreen(String screenName) {
 		return App.screens.get(screenName);
 	}
-	
-	
 }
