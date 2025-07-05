@@ -1,5 +1,7 @@
 package chatclient;
 
+import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.Map;
 
 import chatclient.scenes.ChatRoom;
@@ -16,6 +18,15 @@ import javafx.stage.Stage;
 public class App extends Application {
 	
 	private static final Map<String, Screen> screens = new HashMap<>();
+	public static final HttpClient httpClient;
+	
+	static {
+		 httpClient = HttpClient.newBuilder()
+			.followRedirects(HttpClient.Redirect.NORMAL)
+			.version(HttpClient.Version.HTTP_1_1)
+			.connectTimeout(Duration.ofSeconds(10))
+			.build();
+	}
 	
 	public static void main(String[] args) {
 		Application.launch(args);

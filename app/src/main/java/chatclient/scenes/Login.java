@@ -76,11 +76,6 @@ public class Login implements Screen {
 	 * @param ev
 	 */
 	private void handleLogin(ActionEvent ev) {
-		HttpClient httpClient = HttpClient.newBuilder()
-				.followRedirects(HttpClient.Redirect.NORMAL)
-				.version(HttpClient.Version.HTTP_1_1)
-				.connectTimeout(Duration.ofSeconds(10))
-				.build();
 		
 		JsonObject jo = new JsonObject();
 		jo.addProperty("username", usernameField.getText());
@@ -93,7 +88,7 @@ public class Login implements Screen {
 				.build();
 		
 		try {
-			HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+			HttpResponse<String> response = App.httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 			System.out.print(response.body());
 			LoginResponse loginResponse = new Gson().fromJson(response.body(), LoginResponse.class);
 		} catch (IOException | InterruptedException e) {
@@ -109,7 +104,8 @@ public class Login implements Screen {
 	 * @param ev
 	 */
 	private void handleReset(ActionEvent ev) {
-		System.out.println("Login.handleReset() not yet implemented");
+		this.usernameField.clear();
+		this.passwordField.clear();
 	}
 	
 	/**
