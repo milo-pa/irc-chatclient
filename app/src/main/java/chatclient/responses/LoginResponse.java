@@ -7,7 +7,6 @@ public class LoginResponse {
 	private final String username;
 	private String token;
 	
-	
 	public LoginResponse(String status, String message, int user_id, String username, String token) {
 		this.status = status;
 		this.message = message;
