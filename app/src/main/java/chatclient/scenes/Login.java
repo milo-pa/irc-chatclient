@@ -3,11 +3,12 @@ package chatclient.scenes;
 
 import chatclient.App;
 import chatclient.Constants;
+import chatclient.UserSession;
 import chatclient.responses.LoginResponse;
+
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
-import com.google.gson.stream.JsonWriter;
+
 import javafx.event.ActionEvent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -19,10 +20,8 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.time.Duration;
 
 public class Login implements Screen {
 	private Stage mainStage;
@@ -76,25 +75,44 @@ public class Login implements Screen {
 	 * @param ev
 	 */
 	private void handleLogin(ActionEvent ev) {
+		if (usernameField.getText().isEmpty() || passwordField.getText().isEmpty()) {
+			return;
+		}
 		
+		// Create payload
 		JsonObject jo = new JsonObject();
 		jo.addProperty("username", usernameField.getText());
 		jo.addProperty("password", passwordField.getText());
-
+		
+		// Create login request
 		HttpRequest request = HttpRequest.newBuilder()
 				.uri(URI.create("%s/users/login/app".formatted(Constants.API_DOMAIN)))
 				.header("Content-Type", "application/json")
 				.POST(HttpRequest.BodyPublishers.ofString(jo.toString()))
 				.build();
 		
+		// Send request w/ payload and store response
+		HttpResponse<String> response;
 		try {
-			HttpResponse<String> response = App.httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-			System.out.print(response.body());
-			LoginResponse loginResponse = new Gson().fromJson(response.body(), LoginResponse.class);
+			response = App.httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 		} catch (IOException | InterruptedException e) {
 			throw new RuntimeException(e);
 		}
+		System.out.print(response.body());
+		LoginResponse loginResponse = new Gson().fromJson(response.body(), LoginResponse.class);
+
+		if (loginResponse.getStatus().equals("error")) {
+			return;
+		}
 		
+		// Initiate user session
+		UserSession.getInstance().initSession(
+				loginResponse.getUsername(),
+				loginResponse.getUser_id(),
+				loginResponse.getToken()
+		);
+		
+		// Open server GUI screen
 		Pane serverScreen = App.getScreen("servers").build();
 		this.mainStage.setScene(new Scene(serverScreen));
 	}
