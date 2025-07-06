@@ -18,10 +18,8 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
-import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 
 public class Login implements Screen {
 	private Stage mainStage;
@@ -56,16 +54,32 @@ public class Login implements Screen {
 		
 		Button loginButton = new Button("Login");
 		loginButton.setOnAction(this::handleLogin);
-//		loginButton.getStyleClass().add(".button");
 		
 		Button resetButton = new Button("Reset");
 		resetButton.setOnAction(this::handleReset);
 		
-		HBox buttonRow = new HBox (loginButton, resetButton);
+		//TODO: Remove skip button after testing
+		Button skipButton = new Button("Skip");
+		skipButton.setOnAction(this::skipLogin);
+		
+		HBox buttonRow = new HBox (loginButton, resetButton, skipButton);
 		
 		this.root.getChildren().addAll(title, usernameRow, passwordRow, buttonRow);
 		
 		return this.root;
+	}
+	
+	private void skipLogin(ActionEvent actionEvent) {
+		// Initiate user session
+		UserSession.getInstance().initSession(
+				Constants.MY_USERNAME,
+				Constants.MY_ID,
+				Constants.MY_TOKEN
+		);
+		
+		// Open server GUI screen
+		Pane serverScreen = App.getScreen("servers").build();
+		this.mainStage.setScene(new Scene(serverScreen));
 	}
 	
 	/**
@@ -84,23 +98,18 @@ public class Login implements Screen {
 		jo.addProperty("username", usernameField.getText());
 		jo.addProperty("password", passwordField.getText());
 		
-		// Create login request
+		// Create login request w/ payload
 		HttpRequest request = HttpRequest.newBuilder()
 				.uri(URI.create("%s/users/login/app".formatted(Constants.API_DOMAIN)))
 				.header("Content-Type", "application/json")
 				.POST(HttpRequest.BodyPublishers.ofString(jo.toString()))
 				.build();
 		
-		// Send request w/ payload and store response
-		HttpResponse<String> response;
-		try {
-			response = App.httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-		} catch (IOException | InterruptedException e) {
-			throw new RuntimeException(e);
-		}
-		System.out.print(response.body());
-		LoginResponse loginResponse = new Gson().fromJson(response.body(), LoginResponse.class);
-
+		// Send request and store response
+		String response = App.sendHTTPRequest(request);
+		LoginResponse loginResponse = new Gson().fromJson(response, LoginResponse.class);
+		
+		// Validate response
 		if (loginResponse.getStatus().equals("error")) {
 			return;
 		}
