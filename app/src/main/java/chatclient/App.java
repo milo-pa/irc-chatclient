@@ -1,6 +1,9 @@
 package chatclient;
 
+import java.io.IOException;
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Map;
 
@@ -18,7 +21,7 @@ import javafx.stage.Stage;
 public class App extends Application {
 	
 	private static final Map<String, Screen> screens = new HashMap<>();
-	public static final HttpClient httpClient;
+	private static final HttpClient httpClient;
 	
 	static {
 		 httpClient = HttpClient.newBuilder()
@@ -26,6 +29,17 @@ public class App extends Application {
 			.version(HttpClient.Version.HTTP_1_1)
 			.connectTimeout(Duration.ofSeconds(10))
 			.build();
+	}
+	
+	public static String sendHTTPRequest(HttpRequest request) {
+		HttpResponse<String> response;
+		try {
+			response = App.httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+		} catch (IOException | InterruptedException e) {
+			throw new RuntimeException(e.getMessage(), e);
+		}
+		System.out.println(response.body());
+		return response.body();
 	}
 	
 	public static void main(String[] args) {
@@ -38,7 +52,7 @@ public class App extends Application {
 		 * sets app wide css, can be changed or use custom CSS theme,
 		 * check the app/src/resources/css for more themes.
 		 */
-		Application.setUserAgentStylesheet("css/cupertino-dark.css");
+		Application.setUserAgentStylesheet("css/cupertino-light.css");
 		// create Login Scene
 		Login loginScreen = new Login(primaryStage);
 		// create Server Screen Scene
@@ -50,7 +64,7 @@ public class App extends Application {
 		App.screens.put("servers", serverScreen);
 		App.screens.put("chatroom", cr);
 		Scene login = new Scene(App.screens.get("login").build());
-		primaryStage.setTitle("berlin fandom message board");
+		primaryStage.setTitle("Chat Client");
 		primaryStage.setScene(login);
 		primaryStage.show();
 	}

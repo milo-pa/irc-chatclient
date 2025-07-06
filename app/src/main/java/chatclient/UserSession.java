@@ -41,7 +41,7 @@ public class UserSession {
 	 * @return users id
 	 */
 	public String getUsername() {
-		if (Objects.isNull(username) || username.length() == 0) {
+		if (Objects.isNull(username) || username.isEmpty()) {
 			throw new IllegalStateException("User session it not correctly initialized :: username is missing");
 		}
 		return username;
