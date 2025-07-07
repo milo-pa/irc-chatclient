@@ -8,11 +8,14 @@ import chatclient.listviewcells.ChatRoomModel;
 import chatclient.listviewcells.ServerListCell;
 import chatclient.responses.CreateRoom;
 import chatclient.responses.ListRooms;
+import chatclient.responses.Room;
+import chatclient.responses.User;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -20,6 +23,7 @@ import javafx.stage.Stage;
 
 import java.net.URI;
 import java.net.http.HttpRequest;
+import java.util.Optional;
 
 
 public class Servers implements Screen {
@@ -28,7 +32,6 @@ public class Servers implements Screen {
 	
 	private ListView<ChatRoomModel> serversView;
 	private ObservableList<ChatRoomModel> servers;
-	
 	
 	public Servers(Stage mainStage) {
 		this.mainStage = mainStage;
@@ -47,7 +50,8 @@ public class Servers implements Screen {
 	 *  -- join a chat room (this also requires connecting a WS BEFORE switch Scenes)
 	 */
 	public Pane build() {
-		this.root = new VBox();
+		this.root = new VBox(10);
+		root.setPadding(new Insets(10));
 		VBox.setVgrow(this.root, Priority.ALWAYS);
 		
 		// Top
@@ -61,9 +65,9 @@ public class Servers implements Screen {
 		HBox titleRow = new HBox(title, topSpacer, logoutButton);
 		
 		// Middle
-		ListView<ChatRoomModel> serverList = new ListView<>(this.servers);
-		serverList.setPrefWidth(250);
-		serverList.setPrefHeight(150);
+		VBox.setVgrow(serversView, Priority.ALWAYS);
+		serversView.setPrefWidth(350);
+		serversView.setPrefHeight(250);
 		
 		// Bottom
 		Button refreshButton = new Button("Refresh");
@@ -80,7 +84,7 @@ public class Servers implements Screen {
 		
 		HBox bottomRow = new HBox(refreshButton, bottomSpacer, createButton, joinButton);
 		
-		this.root.getChildren().addAll(titleRow, serverList, bottomRow);
+		this.root.getChildren().addAll(titleRow, serversView, bottomRow);
 		
 		return this.root;
 	}
@@ -89,7 +93,7 @@ public class Servers implements Screen {
 	 * Executed when refresh server list button is pressed
 	 * @param ev action event from button pressed
 	 */
-	private void refreshServerList(ActionEvent ev) {
+	public void refreshServerList(ActionEvent ev) {
 		// Create get rooms request
 		HttpRequest request = HttpRequest.newBuilder()
 				.uri(URI.create("%s/api/rooms".formatted(Constants.API_DOMAIN)))
@@ -99,11 +103,26 @@ public class Servers implements Screen {
 		
 		// Send request and store response
 		String response = App.sendHTTPRequest(request);
-		ListRooms listRooomsResponse = new Gson().fromJson(response, ListRooms.class);
+		ListRooms lrResponse = new Gson().fromJson(response, ListRooms.class);
 		
 		// Validate response
-		if (listRooomsResponse.getStatus().equals("error")) {
+		if (lrResponse.getStatus().equals("error")) {
 			return;
+		}
+		
+		// Update server list
+		servers.clear();
+		if (lrResponse.getRooms() != null) {
+			for (Room r : lrResponse.getRooms()) {
+				System.out.println("\t" + r.getRoom_name());
+				serversView.getItems().add(
+						new ChatRoomModel(
+								r.getRoom_name(),
+								r.getOwner_id(),
+								r.getId()
+						)
+				);
+			}
 		}
 	}
 	
@@ -114,7 +133,25 @@ public class Servers implements Screen {
 	 * @param ev
 	 */
 	private void connectToRoom(ActionEvent ev) {
-		System.out.println("not yet implemented");
+		ChatRoomModel currentServer = serversView.getSelectionModel().getSelectedItem();
+		
+		if (currentServer == null) { return; }
+		
+		ChatRoom chatroom = (ChatRoom) App.getScreen("chatroom");
+		boolean connected = chatroom.initWebsocket(
+				currentServer.getRoomId(),
+				UserSession.getInstance().getUserId(),
+				currentServer.getRoomName()
+		);
+		
+		if (connected) {
+			chatroom.loadMessages();
+			chatroom.loadUsers();
+			this.mainStage.setScene(new Scene(chatroom.build()));
+		} else {
+			//TODO: should give popup
+			System.out.println("connection failed");
+		}
 	}
 	
 	/**
@@ -124,15 +161,29 @@ public class Servers implements Screen {
 	 */
 	private void handleCreateRoom(ActionEvent ev) {
 		
+		TextInputDialog dialog = new TextInputDialog("Default Room");
+		
+		dialog.setHeaderText(null);
+		dialog.setGraphic(null);
+		dialog.setTitle("User Input");
+		dialog.setContentText("Room Name:");
+
+		Optional<String> result = dialog.showAndWait();
+		
+		if (result.isEmpty()) {
+			System.out.println("User cancelled the dialog.");
+			return;
+		}
+		
 		// Create payload
 		JsonObject payload = new JsonObject();
-		payload.addProperty("room_name", "berlin fandom message board");
+		payload.addProperty("room_name", result.get());
 		
 		// Create createRoom request w/ payload
 		HttpRequest request = HttpRequest.newBuilder()
 				.uri(URI.create("%s/api/rooms".formatted(Constants.API_DOMAIN)))
 				.header("Content-Type", "application/json")
-				.header("Authorization", "Bearer %s".formatted(Constants.MY_TOKEN))
+				.header("Authorization", "Bearer %s".formatted(UserSession.getInstance().getToken()))
 				.POST(HttpRequest.BodyPublishers.ofString(payload.toString()))
 				.build();
 		
@@ -142,12 +193,16 @@ public class Servers implements Screen {
 		
 		// Validate response
 		if (createRoomResponse.getStatus().equals("error")) {
+			System.out.println("Create room failed.");
 			return;
 		}
+		
+		this.refreshServerList(ev);
 	}
 	
 	private void logout(ActionEvent ev) {
 		UserSession.getInstance().clearSession();
+		this.servers.clear();
 		
 		Pane loginScreen = App.getScreen("login").build();
 		this.mainStage.setScene(new Scene(loginScreen));
