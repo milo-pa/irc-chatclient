@@ -3,7 +3,7 @@ package chatclient.responses;
 import java.util.List;
 
 public class ListUsers {
-	private String state;
+	private String status;
 	private String message;
 	private Room room;
 	private List<User> users;
@@ -20,9 +20,7 @@ public class ListUsers {
 		return message;
 	}
 	
-	public String getState() {
-		return state;
+	public String getStatus() {
+		return status;
 	}
-	
-	
 }

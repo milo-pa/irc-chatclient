@@ -10,11 +10,9 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
 import javafx.event.ActionEvent;
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
@@ -40,9 +38,9 @@ public class Login implements Screen {
 	 *  -- button to reset fields
 	 */
 	public Pane build() {
-		this.root = new VBox();
-		Label title = new Label("CSC 413 ChatClient");
-//		this.root.getChildren().add(title);
+		this.root = new VBox(10);
+		root.setPadding(new Insets(10));
+		Label title = new Label("Login");
 		
 		Label username = new Label("Username: ");
 		this.usernameField = new TextField();
@@ -58,11 +56,13 @@ public class Login implements Screen {
 		Button resetButton = new Button("Reset");
 		resetButton.setOnAction(this::handleReset);
 		
-		//TODO: Remove skip button after testing
+		//TODO: Remove skip button and spacer after testing
+		Region bottomSpacer = new Region();
+		HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
 		Button skipButton = new Button("Skip");
 		skipButton.setOnAction(this::skipLogin);
 		
-		HBox buttonRow = new HBox (loginButton, resetButton, skipButton);
+		HBox buttonRow = new HBox (loginButton, resetButton, bottomSpacer, skipButton);
 		
 		this.root.getChildren().addAll(title, usernameRow, passwordRow, buttonRow);
 		
@@ -78,8 +78,10 @@ public class Login implements Screen {
 		);
 		
 		// Open server GUI screen
-		Pane serverScreen = App.getScreen("servers").build();
-		this.mainStage.setScene(new Scene(serverScreen));
+		Servers servers = (Servers) App.getScreen("servers");
+		servers.refreshServerList(null);
+		Pane serversPane = servers.build();
+		this.mainStage.setScene(new Scene(serversPane));
 	}
 	
 	/**
@@ -111,6 +113,7 @@ public class Login implements Screen {
 		
 		// Validate response
 		if (loginResponse.getStatus().equals("error")) {
+			showPopUp("The username or password you entered is incorrect. Please try again.");
 			return;
 		}
 		
@@ -122,8 +125,10 @@ public class Login implements Screen {
 		);
 		
 		// Open server GUI screen
-		Pane serverScreen = App.getScreen("servers").build();
-		this.mainStage.setScene(new Scene(serverScreen));
+		Servers servers = (Servers) App.getScreen("servers");
+		servers.refreshServerList(null);
+		Pane serversPane = servers.build();
+		this.mainStage.setScene(new Scene(serversPane));
 	}
 	
 	/**
@@ -142,6 +147,13 @@ public class Login implements Screen {
 	 * @param message the message to show in pup
 	 */
 	private void showPopUp(String message) {
-	
+		Alert alert = new Alert(Alert.AlertType.ERROR);
+		alert.initOwner(mainStage);
+		alert.setHeaderText(null);
+		alert.setGraphic(null);
+		alert.setTitle("Login Failed");
+		alert.setContentText(message);
+		
+		alert.showAndWait();
 	}
 }
