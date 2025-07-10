@@ -1,75 +1,32 @@
-package chatclient.scenes;
-
+package chatclient.controllers;
 
 import chatclient.App;
 import chatclient.Constants;
 import chatclient.UserSession;
 import chatclient.responses.LoginResponse;
-
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-
 import javafx.event.ActionEvent;
-import javafx.geometry.Insets;
+import javafx.fxml.FXML;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 import java.net.URI;
 import java.net.http.HttpRequest;
 
-public class Login implements Screen {
-	private Stage mainStage;
-	private VBox root;
-	public TextField usernameField;
-	public PasswordField passwordField;
+public class LoginController extends Controller {
+	@FXML private TextField usernameField;
+	@FXML private PasswordField passwordField;
 	
-	public Login(Stage mainStage) {
-		this.mainStage = mainStage;
+	public LoginController(Stage primaryStage) {
+		super(primaryStage);
 	}
 	
-	/**
-	 * Builds login Scene
-	 * Should allow users to do the following:
-	 *  -- enter username
-	 *  -- enter password (passwords should be hidden)
-	 *  -- button to try to log in
-	 *  -- button to reset fields
-	 */
-	public Pane build() {
-		this.root = new VBox(10);
-		root.setPadding(new Insets(10));
-		Label title = new Label("Login");
-		
-		Label username = new Label("Username: ");
-		this.usernameField = new TextField();
-		HBox usernameRow = new HBox(username, usernameField);
-		
-		Label password = new Label("Password: ");
-		this.passwordField = new PasswordField();
-		HBox passwordRow = new HBox(password, passwordField);
-		
-		Button loginButton = new Button("Login");
-		loginButton.setOnAction(this::handleLogin);
-		
-		Button resetButton = new Button("Reset");
-		resetButton.setOnAction(this::handleReset);
-		
-		//TODO: Remove skip button and spacer after testing
-		Region bottomSpacer = new Region();
-		HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
-		Button skipButton = new Button("Skip");
-		skipButton.setOnAction(this::skipLogin);
-		
-		HBox buttonRow = new HBox (loginButton, resetButton, bottomSpacer, skipButton);
-		
-		this.root.getChildren().addAll(title, usernameRow, passwordRow, buttonRow);
-		
-		return this.root;
-	}
-	
-	private void skipLogin(ActionEvent actionEvent) {
+	@FXML
+	private void handleSkip(ActionEvent ev) {
 		// Initiate user session
 		UserSession.getInstance().initSession(
 				Constants.MY_USERNAME,
@@ -78,18 +35,12 @@ public class Login implements Screen {
 		);
 		
 		// Open server GUI screen
-		Servers servers = (Servers) App.getScreen("servers");
-		servers.refreshServerList(null);
-		Pane serversPane = servers.build();
-		this.mainStage.setScene(new Scene(serversPane));
+		Scene serverScene = App.getScene("servers");
+		
+		loadServerGUI();
 	}
 	
-	/**
-	 * attempts to log user in with a given username
-	 * and password via the login REST API endpoint.
-	 * If login success should transition to the Server Scene
-	 * @param ev
-	 */
+	@FXML
 	private void handleLogin(ActionEvent ev) {
 		if (usernameField.getText().isEmpty() || passwordField.getText().isEmpty()) {
 			return;
@@ -124,17 +75,14 @@ public class Login implements Screen {
 				loginResponse.getToken()
 		);
 		
-		// Open server GUI screen
-		Servers servers = (Servers) App.getScreen("servers");
-		servers.refreshServerList(null);
-		Pane serversPane = servers.build();
-		this.mainStage.setScene(new Scene(serversPane));
+		loadServerGUI();
 	}
 	
 	/**
 	 * resets text fields on button press
 	 * @param ev
 	 */
+	@FXML
 	private void handleReset(ActionEvent ev) {
 		this.usernameField.clear();
 		this.passwordField.clear();
@@ -155,5 +103,17 @@ public class Login implements Screen {
 		alert.setContentText(message);
 		
 		alert.showAndWait();
+	}
+	
+	private void loadServerGUI() {
+		// Open server GUI screen
+//		Servers servers = (Servers) App.getScreen("servers");
+//		servers.refreshServerList(null);
+//		Pane serversPane = servers.build();
+//		this.mainStage.setScene(new Scene(serversPane));
+		
+		ServersController serverController = (ServersController) App.getController("servers");
+		serverController.refreshServerList(null);
+		this.mainStage.setScene(App.getScene("servers"));
 	}
 }
