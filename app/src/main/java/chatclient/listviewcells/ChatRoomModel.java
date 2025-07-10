@@ -1,12 +1,14 @@
 package chatclient.listviewcells;
 
+import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 
 public class ChatRoomModel {
-	private final SimpleStringProperty roomName = new SimpleStringProperty();
-	private final SimpleIntegerProperty ownerId = new SimpleIntegerProperty();
-	private final SimpleIntegerProperty roomId = new SimpleIntegerProperty();
+	private final StringProperty roomName = new SimpleStringProperty();
+	private final IntegerProperty ownerId = new SimpleIntegerProperty();
+	private final IntegerProperty roomId = new SimpleIntegerProperty();
 	
 	public ChatRoomModel(String roomName, int ownerId, int roomId) {
 		this.roomName.set(roomName);
@@ -18,7 +20,7 @@ public class ChatRoomModel {
 		return roomName.get();
 	}
 	
-	public SimpleStringProperty roomNameProperty() {
+	public StringProperty roomNameProperty() {
 		return roomName;
 	}
 	
@@ -26,7 +28,7 @@ public class ChatRoomModel {
 		return ownerId.get();
 	}
 	
-	public SimpleIntegerProperty ownerIdProperty() {
+	public IntegerProperty ownerIdProperty() {
 		return ownerId;
 	}
 	
@@ -34,7 +36,7 @@ public class ChatRoomModel {
 		return roomId.get();
 	}
 	
-	public SimpleIntegerProperty roomIdProperty() {
+	public IntegerProperty roomIdProperty() {
 		return roomId;
 	}
 }
