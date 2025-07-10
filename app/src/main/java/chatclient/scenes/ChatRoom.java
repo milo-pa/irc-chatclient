@@ -3,10 +3,12 @@ package chatclient.scenes;
 
 import chatclient.App;
 import chatclient.Constants;
+import chatclient.UserSession;
 import chatclient.listviewcells.MessageModel;
 import chatclient.listviewcells.MessageListCell;
 import chatclient.responses.*;
 import com.google.gson.Gson;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -15,7 +17,11 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
+import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.glassfish.tyrus.client.ClientManager;
 
+import javax.websocket.*;
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpRequest;
 
@@ -34,6 +40,8 @@ public class ChatRoom implements Screen {
 	
 	private String chatRoomName;
 	private int roomId;
+	
+	private Session session;
 	
 	public ChatRoom(Stage primaryStage) {
 		this.mainStage = primaryStage;
@@ -71,7 +79,7 @@ public class ChatRoom implements Screen {
 		HBox titleRow = new HBox(title, topSpacer, logoutButton);
 		
 		// Middle
-		messagesView.setPrefWidth(250);
+		messagesView.setPrefWidth(350);
 		messagesView.setPrefHeight(250);
 		HBox.setHgrow(messagesView, Priority.ALWAYS);
 		
@@ -82,21 +90,24 @@ public class ChatRoom implements Screen {
 		VBox.setVgrow(middleRow, Priority.ALWAYS);
 		
 		// Bottom
+		// TODO: delete this after implementing web sockets
+		Button refreshButton = new Button("Refresh");
+		refreshButton.setOnAction(e -> {
+			this.loadMessages();
+			this.loadUsers();
+		});
+		
 		messageField = new TextField();
 		HBox.setHgrow(messageField, Priority.ALWAYS);
 		
 		Button sendButton = new Button("Send");
 		sendButton.setOnAction(this::sendMessage);
 		
-		HBox bottomRow = new HBox(messageField, sendButton);
+		HBox bottomRow = new HBox(refreshButton, messageField, sendButton);
 		
 		this.root.getChildren().addAll(titleRow, middleRow, bottomRow);
 		
 		return this.root;
-	}
-	
-	public void sendMessage(ActionEvent actionEvent) {
-		System.out.println("sendMessage not yet implemented");
 	}
 	
 	/**
@@ -104,20 +115,122 @@ public class ChatRoom implements Screen {
 	 * It is recommended this function be called BEFORE switching to the
 	 * chatroom scene.
 	 * @param roomId id of room to join
-	 * @param userId userId of logged in user joining the room
 	 * @param roomName name of room you are joining
-	 * @return a boolean whether or not the connection was successful.
+	 * @return a boolean whether the connection was successful.
 	 */
-	public boolean initWebsocket(int roomId, int userId, String roomName) {
-		System.out.println("initWebsocket not yet implemented");
+	public boolean initWebsocket(int roomId, String roomName) {
 		this.chatRoomName = roomName;
 		this.roomId = roomId;
+		
+		final ClientEndpointConfig config = ClientEndpointConfig.Builder.create().build();
+
+		final URI uri = URI.create(Constants.WSS_DOMAIN+"/chat?room_id=%d&user_id=%d&token=%s".formatted(
+				roomId,
+				UserSession.getInstance().getUserId(),
+				UserSession.getInstance().getToken()
+		));
+		
+		Endpoint endpoint = new Endpoint() {
+			@Override
+			public void onOpen(Session session, EndpointConfig endpointConfig) {
+				session.addMessageHandler(
+						(MessageHandler.Whole<String>) message -> receiveMessage(message)
+				);
+				setSession(session);
+			}
+			
+			@Override
+			public void onError(Session session, Throwable throwable) {
+				super.onError(session, throwable);
+//				System.out.println(throwable.getMessage());
+				throwable.printStackTrace();
+			}
+			
+			@Override
+			public void onClose(Session session, CloseReason closeReason) {
+				super.onClose(session, closeReason);
+				System.out.println(closeReason.getReasonPhrase());
+				exitWebsocket(null);
+			}
+		};
+		
+		final ClientManager clientManager = ClientManager.createClient();
+		try {
+			clientManager.connectToServer(endpoint, config, uri);
+		} catch (IOException | DeploymentException e) {
+			throw new RuntimeException(e);
+		}
+		
+		Alert alert = new Alert(Alert.AlertType.INFORMATION);
+		alert.showAndWait();
+		
 		return true;
 	}
 	
 	public void exitWebsocket(ActionEvent ev) {
-		Pane serverScreen = App.getScreen("servers").build();
-		this.mainStage.setScene(new Scene(serverScreen));
+		
+		try {
+			session.close();
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		}
+		
+		this.mainStage.setScene(App.getScene("servers"));
+	}
+	
+	public void sendMessage(ActionEvent actionEvent) {
+		final String message = this.messageField.getText();
+		WebSocketMessage wms = new WebSocketMessage();
+		wms.setMessage(message);
+	}
+	
+	private void receiveMessage(String message) {
+		System.out.println("Received message: " + message);
+		/*
+		WebSocketMessage wsm = new Gson().fromJson(message, WebSocketMessage.class);
+		
+		switch (wsm.getEvent()) {
+			case "message" -> {
+				// Have to wrap this in a platofrm because javafx won't let you modify the gui from
+				// a different thread. The websocket runs on a different thread.
+				Platform.runLater(() -> {
+					this.messages.add(
+							new MessageModel(
+									wsm.getUsername(),
+									wsm.getMessage(),
+									wsm.getTimestamp(),
+									null
+							)
+					);
+				});
+				System.out.println(wsm.getMessage());
+			}
+			case "join" -> {
+				Platform.runLater(() -> {
+					this.usersList.add(wsm.getUsername());
+					this.messages.add(
+							new MessageModel(
+									wsm.getUsername(),
+									wsm.getMessage(),
+									wsm.getTimestamp(),
+									null
+							)
+					);
+				});
+			}
+			case "leave" -> {
+			
+			}
+			case "error", "delete_message" -> {
+				System.out.println(message);
+			}
+		}
+		
+		 */
+	}
+	
+	private void setSession (Session session) {
+		this.session = session;
 	}
 	
 	/**
@@ -126,6 +239,8 @@ public class ChatRoom implements Screen {
 	 * chat room.
 	 */
 	public void loadUsers() {
+		//TODO: this should be called again when a new user connects
+		
 		// Create get rooms request
 		HttpRequest request = HttpRequest.newBuilder()
 				.uri(URI.create("%s/api/rooms/%d/users".formatted(Constants.API_DOMAIN, roomId)))
@@ -142,6 +257,7 @@ public class ChatRoom implements Screen {
 			return;
 		}
 		
+		usersList.clear();
 		if (luResponse.getUsers() != null) {
 			for (User usr : luResponse.getUsers()) {
 				System.out.println(usr.getUsername());
@@ -175,7 +291,6 @@ public class ChatRoom implements Screen {
 		messages.clear();
 		if (lmResponse.getMessages() != null) {
 			for (Message msg : lmResponse.getMessages()) {
-				System.out.println(msg.getText());
 				messagesView.getItems().add(
 						new MessageModel(
 								msg.getUsername(),
