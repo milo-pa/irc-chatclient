@@ -9,12 +9,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Map;
 
-import chatclient.controllers.ChatRoomController;
 import chatclient.controllers.Controller;
-import chatclient.controllers.LoginController;
-import chatclient.controllers.ServersController;
-import chatclient.scenes.ChatRoom;
-import chatclient.scenes.Screen;
 
 import java.util.HashMap;
 
@@ -66,8 +61,8 @@ public class App extends Application {
 		
 		// preload scenes to map for easier switching
 		scenes.put("login", new Scene(loginLoader.load(), 250, 170));
-		scenes.put("servers", new Scene(serverLoader.load()));
-		scenes.put("chatroom", new Scene(chatRoomLoader.load()));
+		scenes.put("servers", new Scene(serverLoader.load(), 600, 400));
+		scenes.put("chatroom", new Scene(chatRoomLoader.load(), 600, 400));
 		
 		primaryStage.setTitle("Chat Client");
 		primaryStage.setScene(getScene("login"));

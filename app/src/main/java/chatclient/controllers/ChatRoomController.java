@@ -160,8 +160,8 @@ public class ChatRoomController extends Controller{
 				Platform.runLater(() -> {
 					this.usersList.remove(wsm.getUsername());
 					addMessage(wsm);
+					this.users.remove(wsm.getUser_id());
 				});
-				this.users.remove(wsm.getUser_id());
 			}
 			case "error", "delete_message" ->
 				System.out.println(message);
