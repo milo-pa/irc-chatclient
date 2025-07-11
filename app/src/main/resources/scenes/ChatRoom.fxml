@@ -48,9 +48,9 @@
             </SplitPane>
             <HBox VBox.vgrow="NEVER">
                <children>
-                  <Button mnemonicParsing="false" text="Refresh" />
+                  <Button mnemonicParsing="false" onAction="#loadMessages" text="Refresh" />
                   <TextField fx:id="messageField" HBox.hgrow="ALWAYS" />
-                  <Button defaultButton="true" mnemonicParsing="false" text="Send" />
+                  <Button defaultButton="true" mnemonicParsing="false" onAction="#sendMessage" text="Send" />
                </children>
                <VBox.margin>
                   <Insets />
