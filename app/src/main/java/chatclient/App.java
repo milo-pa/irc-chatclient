@@ -46,7 +46,7 @@ public class App extends Application {
 		} catch (IOException | InterruptedException e) {
 			throw new RuntimeException(e.getMessage(), e);
 		}
-		System.out.println(response.body());
+//		System.out.println(response.body());
 		return response.body();
 	}
 	

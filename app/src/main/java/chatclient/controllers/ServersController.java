@@ -45,6 +45,7 @@ public class ServersController extends Controller {
 	 */
 	@FXML
 	public void refreshServerList(ActionEvent ev) {
+		
 		// Create get rooms request
 		HttpRequest request = HttpRequest.newBuilder()
 				.uri(URI.create("%s/api/rooms".formatted(Constants.API_DOMAIN)))
@@ -63,17 +64,17 @@ public class ServersController extends Controller {
 		
 		// Update server list
 		servers.clear();
-		if (lrResponse.getRooms() != null) {
-			for (Room r : lrResponse.getRooms()) {
-				System.out.println("\t" + r.getRoom_name());
-				serversView.getItems().add(
-						new ChatRoomModel(
-								r.getRoom_name(),
-								r.getOwner_id(),
-								r.getId()
-						)
-				);
-			}
+		if (lrResponse.getRooms() == null) { return; }
+		
+		for (Room r : lrResponse.getRooms()) {
+//			System.out.println("\t" + r.getRoom_name());
+			servers.add(
+				new ChatRoomModel(
+					r.getRoom_name(),
+					r.getOwner_id(),
+					r.getId()
+				)
+			);
 		}
 	}
 	

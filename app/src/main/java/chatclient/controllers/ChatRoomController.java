@@ -2,14 +2,13 @@ package chatclient.controllers;
 
 import chatclient.App;
 import chatclient.Constants;
+import chatclient.UserSession;
 import chatclient.listviewcells.MessageListCell;
 import chatclient.listviewcells.MessageModel;
 import chatclient.listviewcells.ServerListCell;
-import chatclient.responses.ListMessages;
-import chatclient.responses.ListUsers;
-import chatclient.responses.Message;
-import chatclient.responses.User;
+import chatclient.responses.*;
 import com.google.gson.Gson;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -18,11 +17,13 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
+import org.glassfish.tyrus.client.ClientManager;
 
-import javax.websocket.Session;
+import javax.websocket.*;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpRequest;
+import java.util.HashMap;
 
 public class ChatRoomController extends Controller{
 	
@@ -30,6 +31,7 @@ public class ChatRoomController extends Controller{
 	
 	@FXML private ListView<String> usersView;
 	private ObservableList<String> usersList;
+	private HashMap<Integer, String> users;
 	
 	@FXML private ListView<MessageModel> messagesView;
 	private ObservableList<MessageModel> messages;
@@ -43,6 +45,7 @@ public class ChatRoomController extends Controller{
 		super(primaryStage);
 		this.usersList = FXCollections.observableArrayList();
 		this.messages = FXCollections.observableArrayList();
+		this.users = new HashMap<>();
 	}
 	
 	@FXML
@@ -62,9 +65,122 @@ public class ChatRoomController extends Controller{
 	 * @return a boolean whether the connection was successful.
 	 */
 	public boolean initWebsocket(int roomId, String roomName) {
-		this.chatRoomName.setText(roomName);
+		this.chatRoomName.setText(roomName + " (#" + roomId + ")");
 		this.roomId = roomId;
+		
+		final ClientEndpointConfig config = ClientEndpointConfig.Builder.create().build();
+		
+		final URI uri = URI.create("%s/chat?room_id=%d&user_id=%d&token=%s".formatted(
+				Constants.WSS_DOMAIN,
+				roomId,
+				UserSession.getInstance().getUserId(),
+				UserSession.getInstance().getToken()
+		));
+		
+		Endpoint endpoint = new Endpoint() {
+			@Override
+			public void onOpen(Session session, EndpointConfig endpointConfig) {
+				session.addMessageHandler(
+//						(MessageHandler.Whole<String>) message -> receiveMessage(message)
+
+//						(MessageHandler.Whole<String>) message -> {
+//							System.out.println(message);
+//							receiveMessage(message);
+//						}
+				
+						new MessageHandler.Whole<String>() {
+							@Override
+							public void onMessage(String message) {
+								receiveMessage(message);
+							}
+						}
+				);
+				setSession(session);
+			}
+			
+			@Override
+			public void onError(Session session, Throwable throwable) {
+				super.onError(session, throwable);
+//				System.out.println(throwable.getMessage());
+				throwable.printStackTrace();
+			}
+			
+			@Override
+			public void onClose(Session session, CloseReason closeReason) {
+				super.onClose(session, closeReason);
+				System.out.println(closeReason.getReasonPhrase());
+				exitWebsocket(null);
+			}
+		};
+		
+		final ClientManager clientManager = ClientManager.createClient();
+		try {
+			clientManager.connectToServer(endpoint, config, uri);
+		} catch (IOException | DeploymentException e) {
+			//TODO: Give popup
+			System.out.println("mcdonalds ice cream machine");
+			return false;
+		}
+		
 		return true;
+	}
+	
+	@FXML
+	private void sendMessage(ActionEvent actionEvent) {
+		WebSocketMessage wsm = new WebSocketMessage();
+		wsm.setEvent("message");
+		wsm.setMessage(this.messageField.getText());
+		wsm.setRoom_id(this.roomId);
+		wsm.setUser_id(UserSession.getInstance().getUserId());
+		this.session.getAsyncRemote().sendObject(new Gson().toJson(wsm));
+		this.messageField.clear();
+	}
+	
+	private void receiveMessage(String message) {
+		System.out.println(message);
+		
+		WebSocketMessage wsm = new Gson().fromJson(message, WebSocketMessage.class);
+		
+		switch (wsm.getEvent()) {
+			case "message" ->
+				// Have to wrap this in a platofrm because javafx won't let you modify the gui from
+				// a different thread. The websocket runs on a different thread.
+				Platform.runLater(() -> {
+					addMessage(wsm);
+				});
+			case "join" -> {
+				String username = wsm.getUsername();
+				this.users.put(wsm.getUser_id(), username);
+				Platform.runLater(() -> {
+					this.usersList.add(username);
+					addMessage(wsm);
+				});
+			}
+			case "leave" -> {
+				Platform.runLater(() -> {
+					this.usersList.remove(wsm.getUsername());
+					addMessage(wsm);
+				});
+				this.users.remove(wsm.getUser_id());
+			}
+			case "error", "delete_message" ->
+				System.out.println(message);
+		}
+	}
+	
+	private void setSession (Session session) {
+		this.session = session;
+	}
+	
+	private void addMessage(WebSocketMessage wsm) {
+		this.messages.add(
+				new MessageModel(
+						users.get(wsm.getUser_id()),
+						wsm.getMessage(),
+						wsm.getTimestamp(),
+						null
+				)
+		);
 	}
 	
 	@FXML
@@ -103,11 +219,14 @@ public class ChatRoomController extends Controller{
 		}
 		
 		usersList.clear();
-		if (luResponse.getUsers() != null) {
-			for (User usr : luResponse.getUsers()) {
-				System.out.println(usr.getUsername());
-				usersView.getItems().add(usr.getUsername());
-			}
+		
+		if (luResponse.getUsers() == null) { return; }
+		
+		luResponse.getUsers().removeFirst(); // Hardcode remove myself because websocket already added me
+		for (User usr : luResponse.getUsers()) {
+			String username = usr.getUsername();
+			users.put(usr.getUser_id(), username);
+			usersList.add(username);
 		}
 	}
 	
@@ -133,18 +252,19 @@ public class ChatRoomController extends Controller{
 			return;
 		}
 		
+		// Update list
 		messages.clear();
-		if (lmResponse.getMessages() != null) {
-			for (Message msg : lmResponse.getMessages()) {
-				messagesView.getItems().add(
-						new MessageModel(
-								msg.getUsername(),
-								msg.getText(),
-								msg.getCreated_at(),
-								null
-						)
-				);
-			}
+		if (lmResponse.getMessages() == null) { return; }
+		lmResponse.getMessages().removeLast();	// Hardcode remove message of me joining because websocket already added it
+		for (Message msg : lmResponse.getMessages()) {
+			messages.add(
+				new MessageModel(
+					msg.getUsername(),
+					msg.getText(),
+					msg.getCreated_at(),
+					null
+				)
+			);
 		}
 	}
 }
