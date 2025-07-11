@@ -16,15 +16,18 @@ public class MessageListCell extends ListCell<MessageModel> {
 	private final Label     timestampLabel    = new Label();
 	
 	public MessageListCell(ListView<MessageModel> lv) {
-		prefWidthProperty().bind(lv.widthProperty().subtract(4));
-		this.setMaxWidth(Control.USE_PREF_SIZE);
+		prefWidthProperty().bind(lv.widthProperty().subtract(10));
+//		this.setMaxWidth(Control.USE_PREF_SIZE);
 		avatarView.setFitWidth(32);
 		avatarView.setFitHeight(32);
+		avatarView.setPreserveRatio(true);
+		avatarView.setCache(true);
 		avatarView.setStyle("-fx-background-radius: 16;");
 		
 		authorLabel.getStyleClass().addAll("accent");
 		textLabel.getStyleClass().add("message-text");
 		textLabel.setWrapText(true);
+		textLabel.setMinHeight(Region.USE_PREF_SIZE);
 		timestampLabel.getStyleClass().add("message-time");
 		Region spacer = new Region();
 		HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -38,12 +41,12 @@ public class MessageListCell extends ListCell<MessageModel> {
 		
 		//column sizing: fixed for avatar, flexible for content
 		ColumnConstraints col0 = new ColumnConstraints();
-		col0.setMinWidth(40);
-		col0.setPrefWidth(40);
+		col0.setMinWidth(35);
+		col0.setPrefWidth(35);
 		
 		ColumnConstraints col1 = new ColumnConstraints();
 		col1.setHgrow(Priority.ALWAYS);
-		
+
 		rootNode.getColumnConstraints().addAll(col0, col1);
 		
 		rootNode.setHgap(10);
@@ -56,7 +59,6 @@ public class MessageListCell extends ListCell<MessageModel> {
 		if (empty || item == null) {
 			setGraphic(null);
 		} else {
-			
 			this.textLabel.setText(item.getText());
 			this.authorLabel.setText(item.getAuthor());
 			this.timestampLabel.setText(item.getTimestamp());

@@ -16,15 +16,20 @@ public class ServerListCell extends ListCell<ChatRoomModel> {
 	
 	public ServerListCell(ListView<ChatRoomModel> lv) {
 		this.serverList = lv;
+		
 		HBox hb = new HBox(this.roomId, this.ownerId);
-		hb.setSpacing(4);
-		this.vBox.getChildren().addAll(hb, this.roomLabel);
+		hb.setSpacing(10);
+		
+		this.roomLabel.getStyleClass().add("title-4");
+		HBox tb = new HBox();
+		
+		this.vBox.getChildren().addAll(this.roomLabel, hb);
+		
 		this.vBox.setPadding(new Insets(10, 10, 10, 10));
 		this.vBox.setSpacing(4);
 		prefWidthProperty().bind(this.serverList.widthProperty().subtract(14));
 		setGraphic(this.vBox);
 	}
-	
 	
 	@Override
 	protected void updateItem(ChatRoomModel item, boolean empty) {
@@ -33,8 +38,8 @@ public class ServerListCell extends ListCell<ChatRoomModel> {
 			setGraphic(null);
 		} else {
 			this.roomLabel.setText(item.getRoomName());
-			this.roomId.setText(String.valueOf(item.getRoomId()));
-			this.ownerId.setText(String.valueOf(item.getOwnerId()));
+			this.roomId.setText("#" + item.getRoomId());
+			this.ownerId.setText("Author ID: " + item.getOwnerId());
 			
 			setGraphic(vBox);
 		}
