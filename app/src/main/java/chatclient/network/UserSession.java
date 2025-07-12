@@ -1,4 +1,4 @@
-package chatclient;
+package chatclient.network;
 
 import java.util.Objects;
 

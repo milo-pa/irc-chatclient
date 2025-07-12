@@ -1,11 +1,10 @@
 package chatclient.controllers;
 
+import chatclient.network.ApiClient;
 import chatclient.App;
-import chatclient.Constants;
-import chatclient.UserSession;
+import chatclient.network.Constants;
+import chatclient.network.UserSession;
 import chatclient.responses.LoginResponse;
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
@@ -14,15 +13,12 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
-import java.net.URI;
-import java.net.http.HttpRequest;
-
 public class LoginController extends Controller {
 	@FXML private TextField usernameField;
 	@FXML private PasswordField passwordField;
 	
-	public LoginController(Stage primaryStage) {
-		super(primaryStage);
+	public LoginController(Stage primaryStage, ApiClient apiClient) {
+		super(primaryStage, apiClient);
 	}
 	
 	@FXML
@@ -46,21 +42,7 @@ public class LoginController extends Controller {
 			return;
 		}
 		
-		// Create payload
-		JsonObject jo = new JsonObject();
-		jo.addProperty("username", usernameField.getText());
-		jo.addProperty("password", passwordField.getText());
-		
-		// Create login request w/ payload
-		HttpRequest request = HttpRequest.newBuilder()
-				.uri(URI.create("%s/users/login/app".formatted(Constants.API_DOMAIN)))
-				.header("Content-Type", "application/json")
-				.POST(HttpRequest.BodyPublishers.ofString(jo.toString()))
-				.build();
-		
-		// Send request and store response
-		String response = App.sendHTTPRequest(request);
-		LoginResponse loginResponse = new Gson().fromJson(response, LoginResponse.class);
+		LoginResponse loginResponse = apiClient.login(usernameField.getText(), passwordField.getText());
 		
 		// Validate response
 		if (loginResponse.getStatus().equals("error")) {
@@ -114,6 +96,8 @@ public class LoginController extends Controller {
 		
 		ServersController serverController = (ServersController) App.getController("servers");
 		serverController.refreshServerList(null);
+		UserSession usrSesh = UserSession.getInstance();
+		serverController.setUsername(usrSesh.getUsername() + " (ID: " + usrSesh.getUserId() + ")");
 		this.mainStage.setScene(App.getScene("servers"));
 	}
 }
