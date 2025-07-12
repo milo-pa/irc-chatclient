@@ -72,6 +72,19 @@ public class ApiClient {
 		return new Gson().fromJson(response, CreateRoom.class);
 	}
 	
+	public DeleteRoom removeRoom(int roomId) {
+		// Create get rooms request
+		HttpRequest request = HttpRequest.newBuilder()
+				.uri(URI.create("%s/api/rooms/%d".formatted(Constants.API_DOMAIN, roomId)))
+				.header("Authorization", "Bearer %s".formatted(UserSession.getInstance().getToken()))
+				.DELETE()
+				.build();
+		
+		// Send request and store response
+		String response = sendHTTPRequest(request);
+		return new Gson().fromJson(response, DeleteRoom.class);
+	}
+	
 	public ListRooms fetchRooms() {
 		// Create get rooms request
 		HttpRequest request = HttpRequest.newBuilder()

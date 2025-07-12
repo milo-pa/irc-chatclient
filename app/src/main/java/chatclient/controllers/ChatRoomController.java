@@ -10,6 +10,7 @@ import chatclient.responses.*;
 import com.google.gson.Gson;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -44,6 +45,15 @@ public class ChatRoomController extends Controller{
 		super(primaryStage, apiClient);
 		this.usersList = FXCollections.observableArrayList();
 		this.messages = FXCollections.observableArrayList();
+		this.messages.addListener((ListChangeListener<MessageModel>) change -> {
+			change.next();
+			if (change.wasAdded()) {
+				Platform.runLater(() -> {
+					messagesView.scrollTo(messages.size() - 1);
+				});
+			}
+		});
+		
 		this.users = new HashMap<>();
 	}
 	

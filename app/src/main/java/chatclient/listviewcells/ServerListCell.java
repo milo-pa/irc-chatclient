@@ -1,34 +1,55 @@
 package chatclient.listviewcells;
 
+import chatclient.network.UserSession;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+
+import java.util.function.Consumer;
 
 public class ServerListCell extends ListCell<ChatRoomModel> {
 	private final Label roomLabel = new Label();
 	private final Label ownerId = new Label();
 	private final Label roomId = new Label();
 	private final VBox vBox = new VBox(5);
+	private final HBox hBox = new HBox(5);
+	
 	private final ListView<ChatRoomModel> serverList;
+	
+	// Owner specific commands
+	private final Region spacer = new Region();
+	private final Button deleteButton = new Button();
+	private final Button renameButton = new Button();
+	
+	private Consumer<ChatRoomModel> onDeleteRoomCallback;
 	
 	public ServerListCell(ListView<ChatRoomModel> lv) {
 		this.serverList = lv;
+		prefWidthProperty().bind(this.serverList.widthProperty().subtract(14));
 		
 		HBox hb = new HBox(this.roomId, this.ownerId);
 		hb.setSpacing(10);
 		
 		this.roomLabel.getStyleClass().add("title-4");
-		HBox tb = new HBox();
 		
 		this.vBox.getChildren().addAll(this.roomLabel, hb);
 		
 		this.vBox.setPadding(new Insets(10, 10, 10, 10));
 		this.vBox.setSpacing(4);
-		prefWidthProperty().bind(this.serverList.widthProperty().subtract(14));
-		setGraphic(this.vBox);
+		
+		// HBox is used for adding owner buttons
+		this.hBox.getChildren().add(vBox);
+		this.hBox.setAlignment(Pos.CENTER_LEFT);
+		setGraphic(this.hBox);
+		
+		deleteButton.setOnAction(event -> onDeleteRoomCallback.accept(getItem()));
 	}
 	
 	@Override
@@ -41,7 +62,23 @@ public class ServerListCell extends ListCell<ChatRoomModel> {
 			this.roomId.setText("#" + item.getRoomId());
 			this.ownerId.setText("Author ID: " + item.getOwnerId());
 			
-			setGraphic(vBox);
+			this.hBox.getChildren().remove(spacer);
+			this.hBox.getChildren().remove(deleteButton);
+			this.hBox.getChildren().remove(renameButton);
+			
+			if (item.getOwnerId() == UserSession.getInstance().getUserId()) {
+				ownerId.setText("Your room");
+				HBox.setHgrow(spacer, Priority.SOMETIMES);
+				renameButton.setText("Rename");
+				deleteButton.setText("Delete");
+				hBox.getChildren().addAll(spacer, renameButton, deleteButton);
+			}
+			
+			setGraphic(hBox);
 		}
+	}
+	
+	public void setOnDeleteRoom(Consumer<ChatRoomModel> callback) {
+		this.onDeleteRoomCallback = callback;
 	}
 }
