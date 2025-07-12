@@ -7,11 +7,14 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import java.util.Objects;
 import java.util.function.Consumer;
 
 public class ServerListCell extends ListCell<ChatRoomModel> {
@@ -23,8 +26,13 @@ public class ServerListCell extends ListCell<ChatRoomModel> {
 	
 	private final ListView<ChatRoomModel> serverList;
 	
-	// Owner specific commands
+	// Owner specific properties
 	private final Region spacer = new Region();
+	
+	private final Image deleteImg = new Image("/icons/delete48.png");
+	private final Image editImg = new Image("/icons/edit48.png");
+	private final ImageView deleteImgView = new ImageView(deleteImg);
+	private final ImageView editImgView = new ImageView(editImg);
 	private final Button deleteButton = new Button();
 	private final Button renameButton = new Button();
 	
@@ -50,6 +58,11 @@ public class ServerListCell extends ListCell<ChatRoomModel> {
 		this.hBox.setAlignment(Pos.CENTER_LEFT);
 		setGraphic(this.hBox);
 		
+		editImgView.setFitHeight(20);
+		editImgView.setFitWidth(20);
+		deleteImgView.setFitHeight(20);
+		deleteImgView.setFitWidth(20);
+		
 		deleteButton.setOnAction(event -> onDeleteRoomCallback.accept(getItem()));
 		renameButton.setOnAction(event -> onRenameRoomCallback.accept(getItem()));
 	}
@@ -71,8 +84,8 @@ public class ServerListCell extends ListCell<ChatRoomModel> {
 			if (item.getOwnerId() == UserSession.getInstance().getUserId()) {
 				ownerId.setText("Your room");
 				HBox.setHgrow(spacer, Priority.SOMETIMES);
-				renameButton.setText("Rename");
-				deleteButton.setText("Delete");
+				renameButton.setGraphic(editImgView);
+				deleteButton.setGraphic(deleteImgView);
 				hBox.getChildren().addAll(spacer, renameButton, deleteButton);
 			}
 			
