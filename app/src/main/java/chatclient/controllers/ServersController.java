@@ -1,5 +1,6 @@
 package chatclient.controllers;
 
+import chatclient.listviewcells.MessageModel;
 import chatclient.network.ApiClient;
 import chatclient.App;
 import chatclient.network.UserSession;
@@ -8,7 +9,9 @@ import chatclient.listviewcells.ServerListCell;
 import chatclient.responses.CreateRoom;
 import chatclient.responses.ListRooms;
 import chatclient.responses.Room;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -33,7 +36,11 @@ public class ServersController extends Controller {
 	@FXML
 	public void initialize() {
 		this.serversView.setItems(this.servers); // Link the ObservableList to the ListView
-		this.serversView.setCellFactory(ServerListCell::new); // Apply the custom cell factory
+		this.serversView.setCellFactory(lv -> {
+			ServerListCell cell = new ServerListCell(lv);
+			cell.setOnDeleteRoom(this::handleDeleteRoom);
+			return cell;
+		}); // Apply the custom cell factory
 	}
 	
 	/**
@@ -124,7 +131,18 @@ public class ServersController extends Controller {
 			return;
 		}
 		
-		this.refreshServerList(ev);
+		//TODO: Does this work??
+		Room room = createRoomResponse.getRoom();
+		servers.add(new ChatRoomModel(
+				room.getRoom_name(),
+				room.getOwner_id(),
+				room.getId()
+		));
+	}
+	
+	public void handleDeleteRoom(ChatRoomModel room) {
+		apiClient.removeRoom(room.getRoomId());
+		servers.remove(room);
 	}
 	
 	@FXML

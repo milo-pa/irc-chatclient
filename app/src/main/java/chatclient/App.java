@@ -29,7 +29,7 @@ public class App extends Application {
 	public void start(Stage primaryStage) throws IOException {
 		Application.setUserAgentStylesheet("css/cupertino-light.css");
 		
-		primaryStage.getIcons().add(new Image("/icons/chatroom96.png"));
+		primaryStage.getIcons().add(new Image("/icons/chatroom48.png"));
 		
 		ApiClient apiClient = new ApiClient();
 		FXMLLoader loginLoader = loadFXML("scenes/Login.fxml", "login", primaryStage, apiClient);
