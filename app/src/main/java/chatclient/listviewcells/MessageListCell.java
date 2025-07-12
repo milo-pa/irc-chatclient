@@ -17,7 +17,6 @@ public class MessageListCell extends ListCell<MessageModel> {
 	
 	public MessageListCell(ListView<MessageModel> lv) {
 		prefWidthProperty().bind(lv.widthProperty().subtract(10));
-//		this.setMaxWidth(Control.USE_PREF_SIZE);
 		avatarView.setFitWidth(32);
 		avatarView.setFitHeight(32);
 		avatarView.setPreserveRatio(true);

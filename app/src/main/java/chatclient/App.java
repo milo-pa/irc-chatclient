@@ -3,16 +3,13 @@ package chatclient;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.Map;
 
 import chatclient.controllers.Controller;
 
 import java.util.HashMap;
 
+import chatclient.network.ApiClient;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -24,27 +21,6 @@ public class App extends Application {
 	private static final Map<String, Scene> scenes = new HashMap<>();
 	private static final Map<String, Controller> controllers = new HashMap<>();
 	
-	private static final HttpClient httpClient;
-	
-	static {
-		 httpClient = HttpClient.newBuilder()
-			.followRedirects(HttpClient.Redirect.NORMAL)
-			.version(HttpClient.Version.HTTP_1_1)
-			.connectTimeout(Duration.ofSeconds(10))
-			.build();
-	}
-	
-	public static String sendHTTPRequest(HttpRequest request) {
-		HttpResponse<String> response;
-		try {
-			response = App.httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-		} catch (IOException | InterruptedException e) {
-			throw new RuntimeException(e.getMessage(), e);
-		}
-//		System.out.println(response.body());
-		return response.body();
-	}
-	
 	public static void main(String[] args) {
 		Application.launch(args);
 	}
@@ -55,9 +31,10 @@ public class App extends Application {
 		
 		primaryStage.getIcons().add(new Image("/icons/chatroom96.png"));
 		
-		FXMLLoader loginLoader = loadFXML("scenes/Login.fxml", primaryStage, "login");
-		FXMLLoader serverLoader = loadFXML("scenes/Servers.fxml", primaryStage, "servers");
-		FXMLLoader chatRoomLoader = loadFXML("scenes/ChatRoom.fxml", primaryStage, "chatroom");
+		ApiClient apiClient = new ApiClient();
+		FXMLLoader loginLoader = loadFXML("scenes/Login.fxml", "login", primaryStage, apiClient);
+		FXMLLoader serverLoader = loadFXML("scenes/Servers.fxml", "servers", primaryStage, apiClient);
+		FXMLLoader chatRoomLoader = loadFXML("scenes/ChatRoom.fxml", "chatroom", primaryStage, apiClient);
 		
 		// preload scenes to map for easier switching
 		scenes.put("login", new Scene(loginLoader.load(), 250, 170));
@@ -69,7 +46,7 @@ public class App extends Application {
 		primaryStage.show();
 	}
 	
-	public FXMLLoader loadFXML(String fxmlPath, Stage primaryStage, String hashKey) {
+	public FXMLLoader loadFXML(String fxmlPath, String hashKey, Stage primaryStage, ApiClient apiClient) {
 		FXMLLoader loader = new FXMLLoader(App.class.getClassLoader().getResource(fxmlPath));
 		
 		// Controller factory used in order to call the constructor with Stage argument and to store the controller
@@ -77,8 +54,12 @@ public class App extends Application {
 		loader.setControllerFactory(type -> {
 			try {
 				@SuppressWarnings("unchecked")
-				Constructor<? extends Controller> constructor = (Constructor<? extends Controller>) type.getDeclaredConstructor(Stage.class);
-				Controller controller = constructor.newInstance(primaryStage);
+				Constructor<? extends Controller> constructor =
+						(Constructor<? extends Controller>) type.getDeclaredConstructor(
+								Stage.class,
+								ApiClient.class
+						);
+				Controller controller = constructor.newInstance(primaryStage, apiClient);
 				controllers.put(hashKey, controller);
 				return controller;
 			} catch (NoSuchMethodException | InstantiationException | IllegalAccessException |

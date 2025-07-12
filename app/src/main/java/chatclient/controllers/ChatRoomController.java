@@ -1,11 +1,11 @@
 package chatclient.controllers;
 
+import chatclient.network.ApiClient;
 import chatclient.App;
-import chatclient.Constants;
-import chatclient.UserSession;
+import chatclient.network.Constants;
+import chatclient.network.UserSession;
 import chatclient.listviewcells.MessageListCell;
 import chatclient.listviewcells.MessageModel;
-import chatclient.listviewcells.ServerListCell;
 import chatclient.responses.*;
 import com.google.gson.Gson;
 import javafx.application.Platform;
@@ -22,7 +22,6 @@ import org.glassfish.tyrus.client.ClientManager;
 import javax.websocket.*;
 import java.io.IOException;
 import java.net.URI;
-import java.net.http.HttpRequest;
 import java.util.HashMap;
 
 public class ChatRoomController extends Controller{
@@ -41,8 +40,8 @@ public class ChatRoomController extends Controller{
 	
 	private Session session;
 	
-	public ChatRoomController(Stage primaryStage) {
-		super(primaryStage);
+	public ChatRoomController(Stage primaryStage, ApiClient apiClient) {
+		super(primaryStage, apiClient);
 		this.usersList = FXCollections.observableArrayList();
 		this.messages = FXCollections.observableArrayList();
 		this.users = new HashMap<>();
@@ -152,7 +151,7 @@ public class ChatRoomController extends Controller{
 				String username = wsm.getUsername();
 				this.users.put(wsm.getUser_id(), username);
 				Platform.runLater(() -> {
-					this.usersList.add(username);
+					this.usersList.add(username + " (ID: " + wsm.getUser_id() + ")");
 					addMessage(wsm);
 				});
 			}
@@ -202,16 +201,7 @@ public class ChatRoomController extends Controller{
 	 * chat room.
 	 */
 	public void loadUsers() {
-		// Create get rooms request
-		HttpRequest request = HttpRequest.newBuilder()
-				.uri(URI.create("%s/api/rooms/%d/users".formatted(Constants.API_DOMAIN, roomId)))
-				.header("Authorization", "Bearer %s".formatted(Constants.MY_TOKEN))
-				.GET()
-				.build();
-		
-		// Send request and store response
-		String response = App.sendHTTPRequest(request);
-		ListUsers luResponse = new Gson().fromJson(response, ListUsers.class);
+		ListUsers luResponse = apiClient.fetchUsers(roomId);
 		
 		// Validate response
 		if (luResponse.getStatus().equals("error")) {
@@ -226,7 +216,7 @@ public class ChatRoomController extends Controller{
 		for (User usr : luResponse.getUsers()) {
 			String username = usr.getUsername();
 			users.put(usr.getUser_id(), username);
-			usersList.add(username);
+			usersList.add(username + " (ID: " + usr.getUser_id() + ")");
 		}
 	}
 	
@@ -236,16 +226,7 @@ public class ChatRoomController extends Controller{
 	 * chat room.
 	 */
 	public void loadMessages() {
-		// Create get rooms request
-		HttpRequest request = HttpRequest.newBuilder()
-				.uri(URI.create("%s/api/rooms/%d/messages".formatted(Constants.API_DOMAIN, roomId)))
-				.header("Authorization", "Bearer %s".formatted(Constants.MY_TOKEN))
-				.GET()
-				.build();
-		
-		// Send request and store response
-		String response = App.sendHTTPRequest(request);
-		ListMessages lmResponse = new Gson().fromJson(response, ListMessages.class);
+		ListMessages lmResponse = apiClient.fetchMessages(roomId);
 		
 		// Validate response
 		if (lmResponse.getStatus().equals("error")) {

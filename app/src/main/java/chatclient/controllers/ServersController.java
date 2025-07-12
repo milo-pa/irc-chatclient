@@ -1,33 +1,32 @@
 package chatclient.controllers;
 
+import chatclient.network.ApiClient;
 import chatclient.App;
-import chatclient.Constants;
-import chatclient.UserSession;
+import chatclient.network.UserSession;
 import chatclient.listviewcells.ChatRoomModel;
 import chatclient.listviewcells.ServerListCell;
 import chatclient.responses.CreateRoom;
 import chatclient.responses.ListRooms;
 import chatclient.responses.Room;
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextInputDialog;
 import javafx.stage.Stage;
 
-import java.net.URI;
-import java.net.http.HttpRequest;
 import java.util.Optional;
 
 public class ServersController extends Controller {
 	@FXML private ListView<ChatRoomModel> serversView;
 	private ObservableList<ChatRoomModel> servers;
+	
+	@FXML private Label usernameLabel;
 
-	public ServersController(Stage mainStage) {
-		super(mainStage);
+	public ServersController(Stage mainStage, ApiClient apiClient) {
+		super(mainStage, apiClient);
 		this.servers = FXCollections.observableArrayList();
 	}
 	
@@ -44,16 +43,7 @@ public class ServersController extends Controller {
 	@FXML
 	public void refreshServerList(ActionEvent ev) {
 		
-		// Create get rooms request
-		HttpRequest request = HttpRequest.newBuilder()
-				.uri(URI.create("%s/api/rooms".formatted(Constants.API_DOMAIN)))
-				.header("Authorization", "Bearer %s".formatted(Constants.MY_TOKEN))
-				.GET()
-				.build();
-		
-		// Send request and store response
-		String response = App.sendHTTPRequest(request);
-		ListRooms lrResponse = new Gson().fromJson(response, ListRooms.class);
+		ListRooms lrResponse = apiClient.fetchRooms();
 		
 		// Validate response
 		if (lrResponse.getStatus().equals("error")) {
@@ -126,21 +116,7 @@ public class ServersController extends Controller {
 			return;
 		}
 		
-		// Create payload
-		JsonObject payload = new JsonObject();
-		payload.addProperty("room_name", result.get());
-		
-		// Create createRoom request w/ payload
-		HttpRequest request = HttpRequest.newBuilder()
-				.uri(URI.create("%s/api/rooms".formatted(Constants.API_DOMAIN)))
-				.header("Content-Type", "application/json")
-				.header("Authorization", "Bearer %s".formatted(UserSession.getInstance().getToken()))
-				.POST(HttpRequest.BodyPublishers.ofString(payload.toString()))
-				.build();
-		
-		// Send request and store response
-		String response = App.sendHTTPRequest(request);
-		CreateRoom createRoomResponse = new Gson().fromJson(response, CreateRoom.class);
+		CreateRoom createRoomResponse = apiClient.makeRoom(result.get());
 		
 		// Validate response
 		if (createRoomResponse.getStatus().equals("error")) {
@@ -157,5 +133,9 @@ public class ServersController extends Controller {
 		this.servers.clear();
 		
 		this.mainStage.setScene(App.getScene("login"));
+	}
+	
+	public void setUsername(String username) {
+		this.usernameLabel.setText(username);
 	}
 }
