@@ -9,9 +9,9 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox prefHeight="359.0" prefWidth="513.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="chatclient.controllers.ServersController">
+<VBox prefHeight="359.0" prefWidth="513.0" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="chatclient.controllers.ServersController">
    <children>
-      <HBox alignment="CENTER" prefHeight="0.0" prefWidth="600.0" style="-fx-background-color: rgb(80,200,255);">
+      <HBox alignment="CENTER" prefHeight="0.0" prefWidth="600.0" spacing="10.0" style="-fx-background-color: rgb(80,200,255);">
          <children>
             <Label text="Servers">
                <padding>
@@ -26,6 +26,7 @@
                   <Insets />
                </HBox.margin>
             </Region>
+            <Label fx:id="usernameLabel" text="username" />
             <Button mnemonicParsing="false" onAction="#logout" text="Logout" />
          </children>
          <VBox.margin>
