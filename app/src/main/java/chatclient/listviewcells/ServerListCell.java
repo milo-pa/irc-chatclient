@@ -29,6 +29,7 @@ public class ServerListCell extends ListCell<ChatRoomModel> {
 	private final Button renameButton = new Button();
 	
 	private Consumer<ChatRoomModel> onDeleteRoomCallback;
+	private Consumer<ChatRoomModel> onRenameRoomCallback;
 	
 	public ServerListCell(ListView<ChatRoomModel> lv) {
 		this.serverList = lv;
@@ -50,6 +51,7 @@ public class ServerListCell extends ListCell<ChatRoomModel> {
 		setGraphic(this.hBox);
 		
 		deleteButton.setOnAction(event -> onDeleteRoomCallback.accept(getItem()));
+		renameButton.setOnAction(event -> onRenameRoomCallback.accept(getItem()));
 	}
 	
 	@Override
@@ -80,5 +82,9 @@ public class ServerListCell extends ListCell<ChatRoomModel> {
 	
 	public void setOnDeleteRoom(Consumer<ChatRoomModel> callback) {
 		this.onDeleteRoomCallback = callback;
+	}
+	
+	public void setOnRenameRoom(Consumer<ChatRoomModel> callback) {
+		this.onRenameRoomCallback = callback;
 	}
 }

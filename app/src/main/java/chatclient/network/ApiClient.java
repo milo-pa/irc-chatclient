@@ -15,6 +15,11 @@ import java.time.Duration;
 public class ApiClient {
 	private final HttpClient httpClient;
 	
+	/*
+	TODO: lots of duplicate-ish code with the HttpRequest creation
+	Would it be better to make a super function that takes in all the parameters?
+	 */
+	
 	public ApiClient() {
 		httpClient = HttpClient.newBuilder()
 				.followRedirects(HttpClient.Redirect.NORMAL)
@@ -83,6 +88,24 @@ public class ApiClient {
 		// Send request and store response
 		String response = sendHTTPRequest(request);
 		return new Gson().fromJson(response, DeleteRoom.class);
+	}
+	
+	public RenameRoom renameRoom(int roomId, String newName) {
+		// Create payload
+		JsonObject payload = new JsonObject();
+		payload.addProperty("room_name", newName);
+		
+		// Create get rooms request
+		HttpRequest request = HttpRequest.newBuilder()
+				.uri(URI.create("%s/api/rooms/%d".formatted(Constants.API_DOMAIN, roomId)))
+				.header("Content-Type", "application/json")
+				.header("Authorization", "Bearer %s".formatted(UserSession.getInstance().getToken()))
+				.PUT(HttpRequest.BodyPublishers.ofString(payload.toString()))
+				.build();
+		
+		// Send request and store response
+		String response = sendHTTPRequest(request);
+		return new Gson().fromJson(response, RenameRoom.class);
 	}
 	
 	public ListRooms fetchRooms() {
