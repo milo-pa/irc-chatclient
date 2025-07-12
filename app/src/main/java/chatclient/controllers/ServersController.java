@@ -6,9 +6,7 @@ import chatclient.App;
 import chatclient.network.UserSession;
 import chatclient.listviewcells.ChatRoomModel;
 import chatclient.listviewcells.ServerListCell;
-import chatclient.responses.CreateRoom;
-import chatclient.responses.ListRooms;
-import chatclient.responses.Room;
+import chatclient.responses.*;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
@@ -35,12 +33,13 @@ public class ServersController extends Controller {
 	
 	@FXML
 	public void initialize() {
-		this.serversView.setItems(this.servers); // Link the ObservableList to the ListView
+		this.serversView.setItems(this.servers);
 		this.serversView.setCellFactory(lv -> {
 			ServerListCell cell = new ServerListCell(lv);
 			cell.setOnDeleteRoom(this::handleDeleteRoom);
+			cell.setOnRenameRoom(this::handleRenameRoom);
 			return cell;
-		}); // Apply the custom cell factory
+		});
 	}
 	
 	/**
@@ -140,9 +139,48 @@ public class ServersController extends Controller {
 		));
 	}
 	
-	public void handleDeleteRoom(ChatRoomModel room) {
-		apiClient.removeRoom(room.getRoomId());
-		servers.remove(room);
+	private void handleDeleteRoom(ChatRoomModel room) {
+		DeleteRoom drResponse = apiClient.removeRoom(room.getRoomId());
+		
+		if (drResponse.getStatus().equals("error")) {
+			// TODO: should be a popup
+			System.out.println("Delete room failed.");
+		} else {
+			servers.remove(room);
+		}
+	}
+	
+	private void handleRenameRoom(ChatRoomModel room) {
+		TextInputDialog dialog = new TextInputDialog("Default Room");
+		
+		dialog.setHeaderText(null);
+		dialog.setGraphic(null);
+		dialog.setTitle("User Input");
+		dialog.setContentText("New Room Name:");
+		
+		Optional<String> result = dialog.showAndWait();
+		
+		if (result.isEmpty()) {
+			System.out.println("User cancelled the dialog.");
+			return;
+		}
+		
+		RenameRoom renameRoomResponse = apiClient.renameRoom(room.getRoomId(), result.get());
+		
+		// Validate response
+		if (renameRoomResponse.getStatus().equals("error")) {
+			System.out.println("Rename room failed.");
+			return;
+		}
+		
+		refreshServerList(null);
+		//TODO: Does this work??
+//		Room newRoom = renameRoomResponse.getRoom();
+//		servers.add(new ChatRoomModel(
+//				newRoom.getRoom_name(),
+//				newRoom.getOwner_id(),
+//				newRoom.getId()
+//		));
 	}
 	
 	@FXML
