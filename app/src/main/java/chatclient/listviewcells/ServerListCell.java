@@ -3,10 +3,7 @@ package chatclient.listviewcells;
 import chatclient.network.UserSession;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
@@ -14,7 +11,6 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
-import java.util.Objects;
 import java.util.function.Consumer;
 
 public class ServerListCell extends ListCell<ChatRoomModel> {
@@ -26,32 +22,38 @@ public class ServerListCell extends ListCell<ChatRoomModel> {
 	
 	private final ListView<ChatRoomModel> serverList;
 	
-	// Owner specific properties
+	//region - Owner specific properties
 	private final Region spacer = new Region();
 	
+	// Edit and rename buttons
 	private final Image deleteImg = new Image("/icons/delete48.png");
 	private final Image editImg = new Image("/icons/edit48.png");
 	private final ImageView deleteImgView = new ImageView(deleteImg);
 	private final ImageView editImgView = new ImageView(editImg);
 	private final Button deleteButton = new Button();
 	private final Button renameButton = new Button();
+	private final TextField renameField = new TextField();
 	
 	private Consumer<ChatRoomModel> onDeleteRoomCallback;
 	private Consumer<ChatRoomModel> onRenameRoomCallback;
+	//endregion - End Owner specific properties
 	
 	public ServerListCell(ListView<ChatRoomModel> lv) {
 		this.serverList = lv;
 		prefWidthProperty().bind(this.serverList.widthProperty().subtract(14));
 		
-		HBox hb = new HBox(this.roomId, this.ownerId);
-		hb.setSpacing(10);
+		HBox infoBox = new HBox();
+		infoBox.getChildren().addAll(roomId, ownerId);
+		infoBox.setSpacing(10);
 		
 		this.roomLabel.getStyleClass().add("title-4");
+		this.renameField.getStyleClass().add("title-4");
 		
-		this.vBox.getChildren().addAll(this.roomLabel, hb);
+		this.vBox.getChildren().addAll(this.roomLabel, infoBox);
 		
 		this.vBox.setPadding(new Insets(10, 10, 10, 10));
 		this.vBox.setSpacing(4);
+		HBox.setHgrow(vBox, Priority.ALWAYS);
 		
 		// HBox is used for adding owner buttons
 		this.hBox.getChildren().add(vBox);
@@ -64,7 +66,32 @@ public class ServerListCell extends ListCell<ChatRoomModel> {
 		deleteImgView.setFitWidth(20);
 		
 		deleteButton.setOnAction(event -> onDeleteRoomCallback.accept(getItem()));
-		renameButton.setOnAction(event -> onRenameRoomCallback.accept(getItem()));
+		renameButton.setOnAction(event -> {
+			if (getItem() != null && !isEmpty()) {
+				startEdit();
+			}
+		});
+		renameField.setOnAction(event -> {
+			if (getItem() != null && !isEmpty()) {
+				commitEdit(new ChatRoomModel(
+						renameField.getText(),
+						getItem().getOwnerId(),
+						getItem().getRoomId()
+				));
+			}
+		});
+		renameField.focusedProperty().addListener((obs, oldVal, newVal) -> {
+			if (!newVal && isEditing()) {
+				cancelEdit();
+				
+//				commitEdit(new ChatRoomModel(
+//						renameField.getText(),
+//						getItem().getOwnerId(),
+//						getItem().getRoomId()
+//				));
+			} else {
+			}
+		});
 	}
 	
 	@Override
@@ -91,6 +118,36 @@ public class ServerListCell extends ListCell<ChatRoomModel> {
 			
 			setGraphic(hBox);
 		}
+	}
+	
+	@Override
+	public void startEdit() {
+		super.startEdit();
+		
+		if (isEditing()) {
+			vBox.getChildren().set(0, renameField);
+			
+			renameField.setText(getItem().getRoomName());
+			renameField.requestFocus();
+			renameField.selectAll();
+		}
+	}
+	
+	@Override
+	public void commitEdit(ChatRoomModel newRoom) {
+		super.commitEdit(newRoom);
+		
+		if (newRoom != null && getItem() != null) {
+			getItem().setRoomName(newRoom.getRoomName());
+			onRenameRoomCallback.accept(getItem());
+		}
+		vBox.getChildren().set(0, roomLabel);
+	}
+	
+	@Override
+	public void cancelEdit() {
+		super.cancelEdit();
+		vBox.getChildren().set(0, roomLabel);
 	}
 	
 	public void setOnDeleteRoom(Consumer<ChatRoomModel> callback) {

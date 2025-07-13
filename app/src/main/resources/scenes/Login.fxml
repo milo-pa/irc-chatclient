@@ -47,10 +47,10 @@
             </HBox>
             <HBox alignment="BOTTOM_CENTER" VBox.vgrow="ALWAYS">
                <children>
-                  <Button defaultButton="true" mnemonicParsing="false" onAction="#handleLogin" text="Login" />
                   <Button mnemonicParsing="false" onAction="#handleReset" text="Reset" />
                   <Region HBox.hgrow="ALWAYS" />
-                  <Button onAction="#handleSkip" text="Skip" />
+                  <Button onAction="#handleSkip" opacity="0.1" text="Skip" />
+                  <Button defaultButton="true" mnemonicParsing="false" onAction="#handleLogin" text="Login" />
                </children>
             </HBox>
          </children>

@@ -1,6 +1,5 @@
 package chatclient.network;
 
-import chatclient.App;
 import chatclient.responses.*;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -16,7 +15,7 @@ public class ApiClient {
 	private final HttpClient httpClient;
 	
 	/*
-	TODO: lots of duplicate-ish code with the HttpRequest creation
+	lots of duplicate-ish code in these functions with the HttpRequest creation
 	Would it be better to make a super function that takes in all the parameters?
 	 */
 	
