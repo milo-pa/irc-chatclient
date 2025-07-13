@@ -21,6 +21,7 @@ public class LoginController extends Controller {
 		super(primaryStage, apiClient);
 	}
 	
+	// TODO: Delete this before submission
 	@FXML
 	private void handleSkip(ActionEvent ev) {
 		// Initiate user session
@@ -29,10 +30,7 @@ public class LoginController extends Controller {
 				Constants.MY_ID,
 				Constants.MY_TOKEN
 		);
-		
-		// Open server GUI screen
-		Scene serverScene = App.getScene("servers");
-		
+
 		loadServerGUI();
 	}
 	
@@ -99,5 +97,6 @@ public class LoginController extends Controller {
 		UserSession usrSesh = UserSession.getInstance();
 		serverController.setUsername(usrSesh.getUsername() + " (ID: " + usrSesh.getUserId() + ")");
 		this.mainStage.setScene(App.getScene("servers"));
+		mainStage.centerOnScreen();
 	}
 }

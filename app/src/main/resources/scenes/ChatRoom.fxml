@@ -6,12 +6,14 @@
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox prefHeight="359.0" prefWidth="513.0" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="chatclient.controllers.ChatRoomController">
+<VBox xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="chatclient.controllers.ChatRoomController">
    <children>
       <HBox alignment="CENTER" prefHeight="0.0" prefWidth="600.0" spacing="10.0" style="-fx-background-color: rgb(80,200,255);">
          <children>
@@ -29,7 +31,14 @@
                   <Insets />
                </HBox.margin>
             </Region>
-            <Button mnemonicParsing="false" onAction="#exitWebsocket" text="Exit" />
+            <Button contentDisplay="GRAPHIC_ONLY" mnemonicParsing="false" onAction="#exitWebsocket" text="Exit">
+               <graphic>
+                  <ImageView fitHeight="18.0" fitWidth="18.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../icons/exit48.png" />
+                     </image>
+                  </ImageView>
+               </graphic></Button>
          </children>
          <VBox.margin>
             <Insets />
@@ -38,17 +47,24 @@
             <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
          </padding>
       </HBox>
-      <VBox alignment="TOP_CENTER" spacing="10.0">
+      <VBox alignment="TOP_CENTER" spacing="10.0" VBox.vgrow="ALWAYS">
          <children>
             <SplitPane dividerPositions="0.709775967413442" VBox.vgrow="ALWAYS">
                <items>
                   <ListView fx:id="messagesView" />
-                  <ListView fx:id="usersView" />
+                  <ListView fx:id="usersView" prefWidth="100.0" SplitPane.resizableWithParent="false" />
                </items>
             </SplitPane>
             <HBox VBox.vgrow="NEVER">
                <children>
-                  <Button mnemonicParsing="false" onAction="#loadMessages" text="Refresh" />
+                  <Button contentDisplay="GRAPHIC_ONLY" mnemonicParsing="false" onAction="#loadMessages" text="Refresh">
+                     <graphic>
+                        <ImageView fitHeight="18.0" fitWidth="18.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../icons/refresh48.png" />
+                           </image>
+                        </ImageView>
+                     </graphic></Button>
                   <TextField fx:id="messageField" HBox.hgrow="ALWAYS" />
                   <Button defaultButton="true" mnemonicParsing="false" onAction="#sendMessage" text="Send" />
                </children>

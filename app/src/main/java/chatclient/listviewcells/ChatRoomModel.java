@@ -16,6 +16,10 @@ public class ChatRoomModel {
 		this.roomId.set(roomId);
 	}
 	
+	public void setRoomName(String roomName) {
+		this.roomName.set(roomName);
+	}
+	
 	public String getRoomName() {
 		return roomName.get();
 	}

@@ -31,7 +31,7 @@ public class ChatRoomController extends Controller{
 	
 	@FXML private ListView<String> usersView;
 	private ObservableList<String> usersList;
-	private HashMap<Integer, String> users;
+	private HashMap<Integer, String> usernames;
 	
 	@FXML private ListView<MessageModel> messagesView;
 	private ObservableList<MessageModel> messages;
@@ -40,6 +40,7 @@ public class ChatRoomController extends Controller{
 	private int roomId;
 	
 	private Session session;
+	private boolean firstMessage = true;
 	
 	public ChatRoomController(Stage primaryStage, ApiClient apiClient) {
 		super(primaryStage, apiClient);
@@ -54,7 +55,7 @@ public class ChatRoomController extends Controller{
 			}
 		});
 		
-		this.users = new HashMap<>();
+		this.usernames = new HashMap<>();
 	}
 	
 	@FXML
@@ -90,6 +91,7 @@ public class ChatRoomController extends Controller{
 			@Override
 			public void onOpen(Session session, EndpointConfig endpointConfig) {
 				session.addMessageHandler(
+						// Why does't this lambda work?
 //						(MessageHandler.Whole<String>) message -> receiveMessage(message)
 
 //						(MessageHandler.Whole<String>) message -> {
@@ -134,8 +136,48 @@ public class ChatRoomController extends Controller{
 		return true;
 	}
 	
+	private void receiveMessage(String message) {
+		System.out.println(message);
+		
+		if (firstMessage) {
+			firstMessage = false;
+			System.out.println("This message is discarded");
+			return;
+		}
+		
+		WebSocketMessage wsm = new Gson().fromJson(message, WebSocketMessage.class);
+		
+		switch (wsm.getEvent()) {
+			case "message" ->
+				// Have to wrap this in a platofrm because javafx won't let you modify the gui from
+				// a different thread. The websocket runs on a different thread.
+					Platform.runLater(() -> {
+						addMessage(wsm);
+					});
+			case "join" -> {
+				String username = wsm.getUsername();
+				this.usernames.put(wsm.getUser_id(), username);
+				Platform.runLater(() -> {
+					this.usersList.add(username + " (ID: " + wsm.getUser_id() + ")");
+					addMessage(wsm);
+				});
+			}
+			case "leave" -> {
+				Platform.runLater(() -> {
+					this.usersList.remove(wsm.getUsername() + " (ID: " + wsm.getUser_id() + ")");
+					addMessage(wsm);
+					this.usernames.remove(wsm.getUser_id());
+				});
+			}
+			case "error" ->
+				// TODO: maybe give popup
+					System.out.println("Error");
+		}
+	}
+	
 	@FXML
 	private void sendMessage(ActionEvent actionEvent) {
+		if (messageField.getText().isEmpty()) { return; }
 		WebSocketMessage wsm = new WebSocketMessage();
 		wsm.setEvent("message");
 		wsm.setMessage(this.messageField.getText());
@@ -145,38 +187,6 @@ public class ChatRoomController extends Controller{
 		this.messageField.clear();
 	}
 	
-	private void receiveMessage(String message) {
-		System.out.println(message);
-		
-		WebSocketMessage wsm = new Gson().fromJson(message, WebSocketMessage.class);
-		
-		switch (wsm.getEvent()) {
-			case "message" ->
-				// Have to wrap this in a platofrm because javafx won't let you modify the gui from
-				// a different thread. The websocket runs on a different thread.
-				Platform.runLater(() -> {
-					addMessage(wsm);
-				});
-			case "join" -> {
-				String username = wsm.getUsername();
-				this.users.put(wsm.getUser_id(), username);
-				Platform.runLater(() -> {
-					this.usersList.add(username + " (ID: " + wsm.getUser_id() + ")");
-					addMessage(wsm);
-				});
-			}
-			case "leave" -> {
-				Platform.runLater(() -> {
-					this.usersList.remove(wsm.getUsername());
-					addMessage(wsm);
-					this.users.remove(wsm.getUser_id());
-				});
-			}
-			case "error", "delete_message" ->
-				System.out.println(message);
-		}
-	}
-	
 	private void setSession (Session session) {
 		this.session = session;
 	}
@@ -184,7 +194,7 @@ public class ChatRoomController extends Controller{
 	private void addMessage(WebSocketMessage wsm) {
 		this.messages.add(
 				new MessageModel(
-						users.get(wsm.getUser_id()),
+						usernames.get(wsm.getUser_id()),
 						wsm.getMessage(),
 						wsm.getTimestamp(),
 						null
@@ -202,12 +212,13 @@ public class ChatRoomController extends Controller{
 			throw new RuntimeException(e);
 		}
 		
+		this.firstMessage = true;
 		this.mainStage.setScene(App.getScene("servers"));
 	}
 	
 	/**
 	 * helper function to send an API request
-	 * to get a list of users for a given
+	 * to get a list of usernames for a given
 	 * chat room.
 	 */
 	public void loadUsers() {
@@ -222,10 +233,11 @@ public class ChatRoomController extends Controller{
 		
 		if (luResponse.getUsers() == null) { return; }
 		
-		luResponse.getUsers().removeFirst(); // Hardcode remove myself because websocket already added me
+//		luResponse.getUsers().removeLast(); // Hardcode remove myself because websocket already added me
+//		luResponse.getUsers().remove();
 		for (User usr : luResponse.getUsers()) {
 			String username = usr.getUsername();
-			users.put(usr.getUser_id(), username);
+			usernames.put(usr.getUser_id(), username);
 			usersList.add(username + " (ID: " + usr.getUser_id() + ")");
 		}
 	}
@@ -246,7 +258,7 @@ public class ChatRoomController extends Controller{
 		// Update list
 		messages.clear();
 		if (lmResponse.getMessages() == null) { return; }
-		lmResponse.getMessages().removeLast();	// Hardcode remove message of me joining because websocket already added it
+//		lmResponse.getMessages().removeLast();	// Hardcode remove message of me joining because websocket already added it
 		for (Message msg : lmResponse.getMessages()) {
 			messages.add(
 				new MessageModel(

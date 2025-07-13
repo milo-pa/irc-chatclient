@@ -13,9 +13,11 @@ import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextInputDialog;
+import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
 import java.util.Optional;
@@ -34,6 +36,7 @@ public class ServersController extends Controller {
 	@FXML
 	public void initialize() {
 		this.serversView.setItems(this.servers);
+		this.serversView.setEditable(true);
 		this.serversView.setCellFactory(lv -> {
 			ServerListCell cell = new ServerListCell(lv);
 			cell.setOnDeleteRoom(this::handleDeleteRoom);
@@ -93,7 +96,11 @@ public class ServersController extends Controller {
 		if (connected) {
 			roomController.loadMessages();
 			roomController.loadUsers();
+			double currentWidth = mainStage.getWidth();
+			double currentHeight = mainStage.getHeight();
 			this.mainStage.setScene(App.getScene("chatroom"));
+			mainStage.setWidth(currentWidth);
+			mainStage.setHeight(currentHeight);
 		} else {
 			//TODO: should give popup
 			System.out.println("connection failed");
@@ -130,13 +137,7 @@ public class ServersController extends Controller {
 			return;
 		}
 		
-		//TODO: Does this work??
-		Room room = createRoomResponse.getRoom();
-		servers.add(new ChatRoomModel(
-				room.getRoom_name(),
-				room.getOwner_id(),
-				room.getId()
-		));
+		refreshServerList(null);
 	}
 	
 	private void handleDeleteRoom(ChatRoomModel room) {
@@ -146,26 +147,28 @@ public class ServersController extends Controller {
 			// TODO: should be a popup
 			System.out.println("Delete room failed.");
 		} else {
-			servers.remove(room);
+			refreshServerList(null);
 		}
 	}
 	
 	private void handleRenameRoom(ChatRoomModel room) {
-		TextInputDialog dialog = new TextInputDialog("Default Room");
+//		System.out.println("Rename room API being initiated.");
+//
+//		TextInputDialog dialog = new TextInputDialog();
+//
+//		dialog.setHeaderText(null);
+//		dialog.setGraphic(null);
+//		dialog.setTitle("User Input");
+//		dialog.setContentText("New Room Name:");
+//
+//		Optional<String> result = dialog.showAndWait();
+//
+//		if (result.isEmpty()) {
+//			System.out.println("User cancelled the dialog.");
+//			return;
+//		}
 		
-		dialog.setHeaderText(null);
-		dialog.setGraphic(null);
-		dialog.setTitle("User Input");
-		dialog.setContentText("New Room Name:");
-		
-		Optional<String> result = dialog.showAndWait();
-		
-		if (result.isEmpty()) {
-			System.out.println("User cancelled the dialog.");
-			return;
-		}
-		
-		RenameRoom renameRoomResponse = apiClient.renameRoom(room.getRoomId(), result.get());
+		RenameRoom renameRoomResponse = apiClient.renameRoom(room.getRoomId(), room.getRoomName());
 		
 		// Validate response
 		if (renameRoomResponse.getStatus().equals("error")) {
@@ -188,7 +191,10 @@ public class ServersController extends Controller {
 		UserSession.getInstance().clearSession();
 		this.servers.clear();
 		
-		this.mainStage.setScene(App.getScene("login"));
+		Scene loginScene = App.getScene("login");
+		this.mainStage.setScene(loginScene);
+		mainStage.sizeToScene();
+		mainStage.centerOnScreen();
 	}
 	
 	public void setUsername(String username) {
