@@ -12,7 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="158.0" prefWidth="228.0" style="-fx-background-color: rgb(250,250,250); -fx-background-radius: 0; -fx-border-radius: 0;" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="chatclient.controllers.LoginController">
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="158.0" prefWidth="228.0" style="-fx-background-color: rgb(250,250,250); -fx-background-radius: 0; -fx-border-radius: 0;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="chatclient.controllers.LoginController">
    <children>
       <HBox alignment="CENTER" style="-fx-background-color: rgb(80,200,255); -fx-background-radius: 0;" VBox.vgrow="NEVER">
          <children>
@@ -49,7 +49,6 @@
                <children>
                   <Button mnemonicParsing="false" onAction="#handleReset" text="Reset" />
                   <Region HBox.hgrow="ALWAYS" />
-                  <Button onAction="#handleSkip" opacity="0.1" text="Skip" />
                   <Button defaultButton="true" mnemonicParsing="false" onAction="#handleLogin" text="Login" />
                </children>
             </HBox>

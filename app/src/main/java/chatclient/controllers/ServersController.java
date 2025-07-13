@@ -64,7 +64,6 @@ public class ServersController extends Controller {
 		if (lrResponse.getRooms() == null) { return; }
 		
 		for (Room r : lrResponse.getRooms()) {
-//			System.out.println("\t" + r.getRoom_name());
 			servers.add(
 				new ChatRoomModel(
 					r.getRoom_name(),

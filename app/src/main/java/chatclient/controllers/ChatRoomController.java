@@ -129,7 +129,7 @@ public class ChatRoomController extends Controller{
 			clientManager.connectToServer(endpoint, config, uri);
 		} catch (IOException | DeploymentException e) {
 			//TODO: Give popup
-			System.out.println("mcdonalds ice cream machine");
+			System.out.println(e.getMessage());
 			return false;
 		}
 		
@@ -137,11 +137,9 @@ public class ChatRoomController extends Controller{
 	}
 	
 	private void receiveMessage(String message) {
-		System.out.println(message);
 		
 		if (firstMessage) {
 			firstMessage = false;
-			System.out.println("This message is discarded");
 			return;
 		}
 		

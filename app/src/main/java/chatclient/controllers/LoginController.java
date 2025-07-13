@@ -20,20 +20,7 @@ public class LoginController extends Controller {
 	public LoginController(Stage primaryStage, ApiClient apiClient) {
 		super(primaryStage, apiClient);
 	}
-	
-	// TODO: Delete this before submission
-	@FXML
-	private void handleSkip(ActionEvent ev) {
-		// Initiate user session
-		UserSession.getInstance().initSession(
-				Constants.MY_USERNAME,
-				Constants.MY_ID,
-				Constants.MY_TOKEN
-		);
 
-		loadServerGUI();
-	}
-	
 	@FXML
 	private void handleLogin(ActionEvent ev) {
 		if (usernameField.getText().isEmpty() || passwordField.getText().isEmpty()) {
@@ -86,12 +73,6 @@ public class LoginController extends Controller {
 	}
 	
 	private void loadServerGUI() {
-		// Open server GUI screen
-//		Servers servers = (Servers) App.getScreen("servers");
-//		servers.refreshServerList(null);
-//		Pane serversPane = servers.build();
-//		this.mainStage.setScene(new Scene(serversPane));
-		
 		ServersController serverController = (ServersController) App.getController("servers");
 		serverController.refreshServerList(null);
 		UserSession usrSesh = UserSession.getInstance();
