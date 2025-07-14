@@ -4,8 +4,8 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
-<?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.effect.DropShadow?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
@@ -15,9 +15,9 @@
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="chatclient.controllers.ChatRoomController">
    <children>
-      <HBox alignment="CENTER" prefHeight="0.0" prefWidth="600.0" spacing="10.0" style="-fx-background-color: rgb(80,200,255);">
+      <HBox alignment="CENTER" prefHeight="0.0" prefWidth="600.0" spacing="10.0" style="-fx-background-color: rgb(80,170,255); -fx-background-color: linear-gradient(to right,  rgb(80,170,255), lightskyblue); -fx-background-radius: 0 0 12 12;">
          <children>
-            <Label text="Chat Room">
+            <Label text="Chat Room" textFill="WHITE" HBox.hgrow="SOMETIMES">
                <padding>
                   <Insets left="5.0" right="5.0" />
                </padding>
@@ -25,7 +25,10 @@
                   <Font size="18.0" />
                </font>
             </Label>
-            <Label fx:id="chatRoomName" text="chat room name" />
+            <Label fx:id="chatRoomName" text="chat room name" textFill="WHITE">
+               <font>
+                  <Font size="14.0" />
+               </font></Label>
             <Region HBox.hgrow="ALWAYS">
                <HBox.margin>
                   <Insets />
@@ -41,41 +44,47 @@
                </graphic></Button>
          </children>
          <VBox.margin>
+            <Insets bottom="3.0" />
+         </VBox.margin>
+         <padding>
+            <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+         </padding>
+         <effect>
+            <DropShadow />
+         </effect>
+      </HBox>
+      <HBox spacing="10.0" VBox.vgrow="ALWAYS">
+         <children>
+            <VBox alignment="TOP_CENTER" HBox.hgrow="SOMETIMES">
+               <children>
+                  <ListView fx:id="messagesView" style="-fx-background-radius: 10 10 0 0; -fx-border-radius: 10 10 0 0;" VBox.vgrow="ALWAYS" />
+                  <HBox VBox.vgrow="SOMETIMES">
+                     <children>
+                        <TextField fx:id="messageField" promptText="enter message" style="-fx-background-radius: 0 0 0 10;" HBox.hgrow="ALWAYS" />
+                        <Button contentDisplay="GRAPHIC_ONLY" defaultButton="true" mnemonicParsing="false" onAction="#sendMessage" style="-fx-background-radius: 0 0 10 0;" text="Send">
+                           <graphic>
+                              <ImageView fitHeight="18.0" fitWidth="18.0" pickOnBounds="true" preserveRatio="true">
+                                 <image>
+                                    <Image url="@../icons/send48.png" />
+                                 </image>
+                              </ImageView>
+                           </graphic>
+                        </Button>
+                     </children>
+                     <VBox.margin>
+                        <Insets />
+                     </VBox.margin>
+                  </HBox>
+               </children>
+            </VBox>
+            <ListView fx:id="usersView" prefWidth="150.0" style="-fx-background-radius: 10 0 0 10; -fx-border-radius: 10 0 0 10;" />
+         </children>
+         <VBox.margin>
             <Insets />
          </VBox.margin>
          <padding>
-            <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+            <Insets bottom="10.0" left="10.0" top="10.0" />
          </padding>
       </HBox>
-      <VBox alignment="TOP_CENTER" spacing="10.0" VBox.vgrow="ALWAYS">
-         <children>
-            <SplitPane dividerPositions="0.709775967413442" VBox.vgrow="ALWAYS">
-               <items>
-                  <ListView fx:id="messagesView" />
-                  <ListView fx:id="usersView" prefWidth="100.0" SplitPane.resizableWithParent="false" />
-               </items>
-            </SplitPane>
-            <HBox VBox.vgrow="NEVER">
-               <children>
-                  <Button contentDisplay="GRAPHIC_ONLY" mnemonicParsing="false" onAction="#loadMessages" text="Refresh">
-                     <graphic>
-                        <ImageView fitHeight="18.0" fitWidth="18.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../icons/refresh48.png" />
-                           </image>
-                        </ImageView>
-                     </graphic></Button>
-                  <TextField fx:id="messageField" HBox.hgrow="ALWAYS" />
-                  <Button defaultButton="true" mnemonicParsing="false" onAction="#sendMessage" text="Send" />
-               </children>
-               <VBox.margin>
-                  <Insets />
-               </VBox.margin>
-            </HBox>
-         </children>
-         <padding>
-            <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-         </padding>
-      </VBox>
    </children>
 </VBox>

@@ -1,11 +1,14 @@
 package chatclient.listviewcells;
 
+import javafx.geometry.Insets;
 import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+
+import java.time.format.DateTimeFormatter;
 
 
 public class MessageListCell extends ListCell<MessageModel> {
@@ -14,9 +17,12 @@ public class MessageListCell extends ListCell<MessageModel> {
 	private final Label     authorLabel  = new Label();
 	private final Label     textLabel   = new Label();
 	private final Label     timestampLabel    = new Label();
+	private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm  MM-dd");
 	
 	public MessageListCell(ListView<MessageModel> lv) {
 		prefWidthProperty().bind(lv.widthProperty().subtract(10));
+		setMinHeight(Region.USE_COMPUTED_SIZE);
+		rootNode.setMinHeight(Region.USE_COMPUTED_SIZE);
 		avatarView.setFitWidth(32);
 		avatarView.setFitHeight(32);
 		avatarView.setPreserveRatio(true);
@@ -30,7 +36,7 @@ public class MessageListCell extends ListCell<MessageModel> {
 		timestampLabel.getStyleClass().add("message-time");
 		Region spacer = new Region();
 		HBox.setHgrow(spacer, Priority.ALWAYS);
-		HBox headerRow =  new HBox(8, this.authorLabel, spacer, this.timestampLabel);
+		HBox headerRow =  new HBox(10, this.authorLabel, spacer, this.timestampLabel);
 		//avatar in col=0, row=0..1 (span 2 rows)
 		rootNode.add(avatarView, 0, 0, 1, 2);
 		//header in col=1, row=0
@@ -45,6 +51,7 @@ public class MessageListCell extends ListCell<MessageModel> {
 		
 		ColumnConstraints col1 = new ColumnConstraints();
 		col1.setHgrow(Priority.ALWAYS);
+		col1.setMinWidth(Region.USE_COMPUTED_SIZE);
 
 		rootNode.getColumnConstraints().addAll(col0, col1);
 		
@@ -60,7 +67,7 @@ public class MessageListCell extends ListCell<MessageModel> {
 		} else {
 			this.textLabel.setText(item.getText());
 			this.authorLabel.setText(item.getAuthor());
-			this.timestampLabel.setText(item.getTimestamp());
+			this.timestampLabel.setText(item.getTimestamp().format(formatter));
 			this.avatarView.setImage(item.getAvatar());
 			setGraphic(rootNode);
 		}
