@@ -36,7 +36,7 @@ public class ServersController extends Controller {
 	@FXML
 	public void initialize() {
 		this.serversView.setItems(this.servers);
-		this.serversView.setEditable(true);
+//		this.serversView.setEditable(true);
 		this.serversView.setCellFactory(lv -> {
 			ServerListCell cell = new ServerListCell(lv);
 			cell.setOnDeleteRoom(this::handleDeleteRoom);
