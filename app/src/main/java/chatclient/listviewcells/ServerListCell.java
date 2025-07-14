@@ -81,7 +81,7 @@ public class ServerListCell extends ListCell<ChatRoomModel> {
 			}
 		});
 		renameField.focusedProperty().addListener((obs, oldVal, newVal) -> {
-			if (!newVal && isEditing()) {
+			if (!newVal) { //  && isEditing()
 				cancelEdit();
 				
 //				commitEdit(new ChatRoomModel(
@@ -124,13 +124,11 @@ public class ServerListCell extends ListCell<ChatRoomModel> {
 	public void startEdit() {
 		super.startEdit();
 		
-		if (isEditing()) {
-			vBox.getChildren().set(0, renameField);
-			
-			renameField.setText(getItem().getRoomName());
-			renameField.requestFocus();
-			renameField.selectAll();
-		}
+		vBox.getChildren().set(0, renameField);
+		
+		renameField.setText(getItem().getRoomName());
+		renameField.requestFocus();
+		renameField.selectAll();
 	}
 	
 	@Override
