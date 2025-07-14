@@ -24,6 +24,7 @@ public class LoginController extends Controller {
 	@FXML
 	private void handleLogin(ActionEvent ev) {
 		if (usernameField.getText().isEmpty() || passwordField.getText().isEmpty()) {
+			this.showError();
 			return;
 		}
 		
@@ -31,7 +32,7 @@ public class LoginController extends Controller {
 		
 		// Validate response
 		if (loginResponse.getStatus().equals("error")) {
-			showPopUp("The username or password you entered is incorrect. Please try again.");
+			this.showError();
 			return;
 		}
 		
@@ -42,6 +43,7 @@ public class LoginController extends Controller {
 				loginResponse.getToken()
 		);
 		
+		handleReset(ev);
 		loadServerGUI();
 	}
 	
@@ -51,32 +53,23 @@ public class LoginController extends Controller {
 	 */
 	@FXML
 	private void handleReset(ActionEvent ev) {
+		usernameField.setStyle("");
+		passwordField.setStyle("");
 		this.usernameField.clear();
 		this.passwordField.clear();
 	}
 	
-	/**
-	 * OPTIONAL
-	 * but can be used to show pop-up windows for
-	 * error events during login
-	 * @param message the message to show in pup
-	 */
-	private void showPopUp(String message) {
-		Alert alert = new Alert(Alert.AlertType.ERROR);
-		alert.initOwner(mainStage);
-		alert.setHeaderText(null);
-		alert.setGraphic(null);
-		alert.setTitle("Login Failed");
-		alert.setContentText(message);
-		
-		alert.showAndWait();
+	private void showError() {
+		usernameField.setStyle("-fx-border-radius: 5; -fx-border-color: #ff4040;");
+		passwordField.setStyle("-fx-border-radius: 5; -fx-border-color: #ff4040;");
+		passwordField.setText("");
 	}
 	
 	private void loadServerGUI() {
 		ServersController serverController = (ServersController) App.getController("servers");
 		serverController.refreshServerList(null);
 		UserSession usrSesh = UserSession.getInstance();
-		serverController.setUsername(usrSesh.getUsername() + " (ID: " + usrSesh.getUserId() + ")");
+		serverController.setUser(usrSesh.getUsername(), String.valueOf(usrSesh.getUserId()));
 		this.mainStage.setScene(App.getScene("servers"));
 		mainStage.centerOnScreen();
 	}

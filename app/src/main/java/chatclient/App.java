@@ -37,7 +37,7 @@ public class App extends Application {
 		FXMLLoader chatRoomLoader = loadFXML("scenes/ChatRoom.fxml", "chatroom", primaryStage, apiClient);
 		
 		// preload scenes to map for easier switching
-		scenes.put("login", new Scene(loginLoader.load(), 250, 170));
+		scenes.put("login", new Scene(loginLoader.load(), 250, 178));
 		scenes.put("servers", new Scene(serverLoader.load(), 800, 600));
 		scenes.put("chatroom", new Scene(chatRoomLoader.load(), 800, 600));
 		

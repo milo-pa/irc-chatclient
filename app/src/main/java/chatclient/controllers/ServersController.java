@@ -14,12 +14,13 @@ import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextInputDialog;
+import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Optional;
 
 public class ServersController extends Controller {
@@ -27,6 +28,9 @@ public class ServersController extends Controller {
 	private ObservableList<ChatRoomModel> servers;
 	
 	@FXML private Label usernameLabel;
+	@FXML private Label userIdLabel;
+	
+	@FXML private Button joinButton;
 
 	public ServersController(Stage mainStage, ApiClient apiClient) {
 		super(mainStage, apiClient);
@@ -35,14 +39,15 @@ public class ServersController extends Controller {
 	
 	@FXML
 	public void initialize() {
+		this.joinButton.setDisable(true);
 		this.serversView.setItems(this.servers);
-//		this.serversView.setEditable(true);
 		this.serversView.setCellFactory(lv -> {
 			ServerListCell cell = new ServerListCell(lv);
 			cell.setOnDeleteRoom(this::handleDeleteRoom);
 			cell.setOnRenameRoom(this::handleRenameRoom);
 			return cell;
 		});
+		this.serversView.setOnMouseClicked(event -> joinButton.setDisable(false));
 	}
 	
 	/**
@@ -64,11 +69,15 @@ public class ServersController extends Controller {
 		if (lrResponse.getRooms() == null) { return; }
 		
 		for (Room r : lrResponse.getRooms()) {
+			Instant instant = Instant.parse(r.getCreated_at());
+			LocalDateTime localDateFromInstant = LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
 			servers.add(
 				new ChatRoomModel(
 					r.getRoom_name(),
 					r.getOwner_id(),
-					r.getId()
+					r.getId(),
+					r.getUser_count(),
+					localDateFromInstant
 				)
 			);
 		}
@@ -101,8 +110,7 @@ public class ServersController extends Controller {
 			mainStage.setWidth(currentWidth);
 			mainStage.setHeight(currentHeight);
 		} else {
-			//TODO: should give popup
-			System.out.println("connection failed");
+			showPopUp("connection failed");
 		}
 	}
 	
@@ -143,7 +151,7 @@ public class ServersController extends Controller {
 		DeleteRoom drResponse = apiClient.removeRoom(room.getRoomId());
 		
 		if (drResponse.getStatus().equals("error")) {
-			// TODO: should be a popup
+			showPopUp("delete room failed. This happens if it has messages in it");
 			System.out.println("Delete room failed.");
 		} else {
 			refreshServerList(null);
@@ -196,7 +204,19 @@ public class ServersController extends Controller {
 		mainStage.centerOnScreen();
 	}
 	
-	public void setUsername(String username) {
+	public void setUser(String username, String userId) {
 		this.usernameLabel.setText(username);
+		this.userIdLabel.setText("ID: " + userId);
+	}
+	
+	private void showPopUp(String message) {
+		Alert alert = new Alert(Alert.AlertType.ERROR);
+		alert.initOwner(mainStage);
+		alert.setHeaderText(null);
+		alert.setGraphic(null);
+		alert.setTitle("Failed");
+		alert.setContentText(message);
+		
+		alert.showAndWait();
 	}
 }

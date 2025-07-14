@@ -1,19 +1,22 @@
 package chatclient.listviewcells;
 
-import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.SimpleIntegerProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
+import javafx.beans.property.*;
+
+import java.time.LocalDateTime;
 
 public class ChatRoomModel {
 	private final StringProperty roomName = new SimpleStringProperty();
 	private final IntegerProperty ownerId = new SimpleIntegerProperty();
 	private final IntegerProperty roomId = new SimpleIntegerProperty();
+	private final IntegerProperty numUsers = new SimpleIntegerProperty();
+	private final ObjectProperty<LocalDateTime> timeCreated = new SimpleObjectProperty<>();
 	
-	public ChatRoomModel(String roomName, int ownerId, int roomId) {
+	public ChatRoomModel(String roomName, int ownerId, int roomId, int numUsers, LocalDateTime timeCreated) {
 		this.roomName.set(roomName);
 		this.ownerId.set(ownerId);
 		this.roomId.set(roomId);
+		this.numUsers.set(numUsers);
+		this.timeCreated.set(timeCreated);
 	}
 	
 	public void setRoomName(String roomName) {
@@ -42,5 +45,21 @@ public class ChatRoomModel {
 	
 	public IntegerProperty roomIdProperty() {
 		return roomId;
+	}
+	
+	public int getNumUsers() {
+		return numUsers.get();
+	}
+	
+	public IntegerProperty numUsersProperty() {
+		return numUsers;
+	}
+	
+	public LocalDateTime getTimeCreated() {
+		return this.timeCreated.get();
+	}
+	
+	public ObjectProperty<LocalDateTime> timeCreatedProperty() {
+		return this.timeCreated;
 	}
 }

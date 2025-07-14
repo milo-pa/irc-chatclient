@@ -6,40 +6,41 @@
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.effect.DropShadow?>
-<?import javafx.scene.effect.GaussianBlur?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="158.0" prefWidth="228.0" style="-fx-background-color: rgb(250,250,250); -fx-background-radius: 0; -fx-border-radius: 0;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="chatclient.controllers.LoginController">
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefWidth="228.0" style="-fx-background-color: rgb(250,250,250); -fx-background-radius: 0; -fx-border-radius: 0;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="chatclient.controllers.LoginController">
    <children>
-      <HBox alignment="CENTER" style="-fx-background-color: rgb(80,200,255); -fx-background-radius: 0;" VBox.vgrow="NEVER">
+      <HBox alignment="CENTER" style="-fx-background-color: linear-gradient(to right,  rgb(80,170,255), lightskyblue); -fx-background-radius: 0 0 15 15;" VBox.vgrow="NEVER">
          <children>
-            <Label text="LOGIN" textAlignment="CENTER" HBox.hgrow="NEVER">
+            <Label text="Login" textAlignment="CENTER" textFill="WHITE" HBox.hgrow="NEVER">
                <font>
-                  <Font name="Arial" size="16.0" />
+                  <Font name="Arial" size="18.0" />
                </font>
             </Label>
          </children>
          <padding>
-            <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+            <Insets bottom="15.0" left="15.0" right="15.0" top="10.0" />
          </padding>
+         <effect>
+            <DropShadow />
+         </effect>
+         <VBox.margin>
+            <Insets bottom="3.0" />
+         </VBox.margin>
       </HBox>
       <VBox spacing="10.0">
          <children>
-            <HBox>
+            <HBox VBox.vgrow="ALWAYS">
                <children>
-                  <TextField fx:id="usernameField" focusTraversable="false" promptText="Username" HBox.hgrow="SOMETIMES" />
+                  <TextField fx:id="usernameField" focusTraversable="false" promptText="Username" style="-fx-border-width: 1;" HBox.hgrow="SOMETIMES" />
                </children>
             </HBox>
             <HBox>
                <children>
-                  <PasswordField fx:id="passwordField" focusTraversable="false" promptText="Password" HBox.hgrow="SOMETIMES">
-                     <effect>
-                        <GaussianBlur radius="3.0" />
-                     </effect>
-                  </PasswordField>
+                  <PasswordField fx:id="passwordField" promptText="Password" style="-fx-border-width: 1;" HBox.hgrow="SOMETIMES" />
                </children>
                <VBox.margin>
                   <Insets />

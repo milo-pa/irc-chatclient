@@ -23,6 +23,9 @@ import org.glassfish.tyrus.client.ClientManager;
 import javax.websocket.*;
 import java.io.IOException;
 import java.net.URI;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.HashMap;
 
 public class ChatRoomController extends Controller{
@@ -129,7 +132,7 @@ public class ChatRoomController extends Controller{
 			clientManager.connectToServer(endpoint, config, uri);
 		} catch (IOException | DeploymentException e) {
 			//TODO: Give popup
-			System.out.println(e.getMessage());
+			System.out.println("Failed server connect: " + e.getMessage());
 			return false;
 		}
 		
@@ -162,9 +165,12 @@ public class ChatRoomController extends Controller{
 			}
 			case "leave" -> {
 				Platform.runLater(() -> {
-					this.usersList.remove(wsm.getUsername() + " (ID: " + wsm.getUser_id() + ")");
+					String userString = wsm.getUsername() + " (ID: " + wsm.getUser_id() + ")";
+					long userCount = usersList.stream().filter(user -> user.equals(userString)).count();
+					this.usersList.remove(userString);
 					addMessage(wsm);
-					this.usernames.remove(wsm.getUser_id());
+					if (userCount == 1)
+						this.usernames.remove(wsm.getUser_id());
 				});
 			}
 			case "error" ->
@@ -190,11 +196,13 @@ public class ChatRoomController extends Controller{
 	}
 	
 	private void addMessage(WebSocketMessage wsm) {
+		Instant instant = Instant.parse(wsm.getTimestamp());
+		LocalDateTime localDateFromInstant = LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
 		this.messages.add(
 				new MessageModel(
 						usernames.get(wsm.getUser_id()),
 						wsm.getMessage(),
-						wsm.getTimestamp(),
+						localDateFromInstant,
 						null
 				)
 		);
@@ -211,7 +219,10 @@ public class ChatRoomController extends Controller{
 		}
 		
 		this.firstMessage = true;
+		ServersController serversController = (ServersController) App.getController("servers");
+		serversController.refreshServerList(null);
 		this.mainStage.setScene(App.getScene("servers"));
+		this.messageField.clear();
 	}
 	
 	/**
@@ -256,13 +267,14 @@ public class ChatRoomController extends Controller{
 		// Update list
 		messages.clear();
 		if (lmResponse.getMessages() == null) { return; }
-//		lmResponse.getMessages().removeLast();	// Hardcode remove message of me joining because websocket already added it
 		for (Message msg : lmResponse.getMessages()) {
+			Instant instant = Instant.parse(msg.getCreated_at());
+			LocalDateTime localDateFromInstant = LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
 			messages.add(
 				new MessageModel(
 					msg.getUsername(),
 					msg.getText(),
-					msg.getCreated_at(),
+					localDateFromInstant,
 					null
 				)
 			);
